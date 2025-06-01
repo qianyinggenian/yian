@@ -160,6 +160,7 @@
           class-name="operation"
           prop="operation"
           :width="operationWidth"
+          v-if="isShowOperations"
           label="操作">
         <template v-if="slotOperation" v-slot="scope">
           <slot name="operation" :row="scope.row"/>
