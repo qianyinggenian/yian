@@ -13,8 +13,11 @@ module.exports = {
   publicPath: '/yian/',
   // publicPath: process.env.NODE_ENV === 'production'
   //   ? '/yian/' : './',
+  lintOnSave: false,
   devServer: {
     port: 8888,
+    host: '0.0.0.0',
+    open: false,
     proxy: {
       '/picsum.photos': { // 使用"/queue-admin"来代替 API头部，可随意命名
         // target: 'http://192.168.11.12:8080',  // 源地址 本地开发的API头部
@@ -76,6 +79,14 @@ module.exports = {
         changeOrigin: true,
         // secure: false, // 如果目标服务器使用 HTTPS，则需要设置为 true
         pathRewrite: { '^/luoxiaxiaoshuo': '' }
+      },
+      '/api': { // 后台api接口代理
+        target: 'http://127.0.0.1:39060',
+        ws: false,
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': ''
+        }
       }
     }
   },

@@ -189,6 +189,10 @@ export default {
   operationWidth: {
     type: String,
     default: '250px'
+  },
+  isShowOperations: {
+    type: Boolean,
+    default: true
   }
 
 };

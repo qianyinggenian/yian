@@ -205,30 +205,131 @@ export default {
      * @author qianyinggenian
      * @date 2023/11/16
      */
+    // handleExport () {
+    //   const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
+    //   const workbook = new ExcelJS.Workbook();
+    //   workbook.creator = 'Me'; // 作者
+    //   workbook.lastModifiedBy = 'Me'; // 上一次修改者
+    //   workbook.created = new Date(); // 创建时间
+    //   workbook.modified = new Date(); // 上次修改时间
+    //   workbook.lastPrinted = new Date(); // 上一次打印时间
+    //   const worksheet = workbook.addWorksheet('My Sheet', { views: [{ state: 'frozen', xSplit: 1, ySplit: 1 }] });
+    //   const columns = JSON.parse(JSON.stringify(this.columns));
+    //   worksheet.columns = columns.map(item => {
+    //     item.header = item.label;
+    //     item.key = item.prop;
+    //     item.width = 20;
+    //     return item;
+    //   });
+    //   this.tableData.forEach(item => {
+    //     worksheet.addRow(item);
+    //   });
+    //   workbook.xlsx.writeBuffer().then((buffer) => {
+    //     const blob = new Blob([buffer], { type: EXCEL_TYPE });
+    //     saveAs(blob, 'excel导出测试.xlsx');
+    //   });
+    // },
+
     handleExport () {
       const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
       const workbook = new ExcelJS.Workbook();
-      workbook.creator = 'Me'; // 作者
-      workbook.lastModifiedBy = 'Me'; // 上一次修改者
-      workbook.created = new Date(); // 创建时间
-      workbook.modified = new Date(); // 上次修改时间
-      workbook.lastPrinted = new Date(); // 上一次打印时间
-      const worksheet = workbook.addWorksheet('My Sheet', { views: [{ state: 'frozen', xSplit: 1, ySplit: 1 }] });
+      workbook.creator = 'Me';
+      workbook.lastModifiedBy = 'Me';
+      workbook.created = new Date();
+      workbook.modified = new Date();
+      workbook.lastPrinted = new Date();
+
+      const worksheet = workbook.addWorksheet('My Sheet', {
+        views: [{ state: 'frozen', xSplit: 1, ySplit: 2 }]
+      });
+
+      // 添加标题行（第1行）
+      const titleRow = worksheet.addRow(['月交通量基本状况卡片']);
+      titleRow.font = { bold: true, size: 16 };
+      worksheet.mergeCells(`A1:${String.fromCharCode(64 + this.columns.length)}1`);
+      titleRow.alignment = { vertical: 'middle', horizontal: 'center' };
+
+      // 设置列定义但不包含header属性，因为我们已经手动设置了标题和表头
       const columns = JSON.parse(JSON.stringify(this.columns));
-      worksheet.columns = columns.map(item => {
-        item.header = item.label;
-        item.key = item.prop;
-        item.width = 20;
-        return item;
+      worksheet.columns = columns.map(item => ({
+        key: item.prop,
+        width: 20
+      }));
+
+      // 手动添加表头到第二行
+      const headerRow = worksheet.getRow(2);
+      columns.forEach((col, index) => {
+        headerRow.getCell(index + 1).value = col.label;
+        headerRow.getCell(index + 1).font = { bold: true }; // 表头字体加粗
       });
-      this.tableData.forEach(item => {
-        worksheet.addRow(item);
+
+      // 添加数据行（从第3行开始）
+      this.tableData.forEach((rowData, rowIndex) => {
+        const row = worksheet.addRow([]);
+        columns.forEach((column, colIndex) => {
+          row.getCell(colIndex + 1).value = rowData[column.prop];
+        });
       });
+
+      // 导出Excel文件
       workbook.xlsx.writeBuffer().then((buffer) => {
         const blob = new Blob([buffer], { type: EXCEL_TYPE });
         saveAs(blob, 'excel导出测试.xlsx');
       });
     },
+    // handleExport () {
+    //   const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
+    //   const workbook = new ExcelJS.Workbook();
+    //   workbook.creator = 'Me';
+    //   workbook.created = new Date();
+    //
+    //   const worksheet = workbook.addWorksheet('月交通量数据', {
+    //     views: [{ state: 'frozen', xSplit: 1, ySplit: 1 }]
+    //   });
+    //
+    //   // 添加主标题（合并单元格）
+    //   const titleRow = worksheet.addRow(['月交通量基本状况卡片']);
+    //   titleRow.font = {
+    //     bold: true,
+    //     size: 16,
+    //     name: '微软雅黑'
+    //   };
+    //   titleRow.alignment = {
+    //     vertical: 'middle',
+    //     horizontal: 'center'
+    //   };
+    //   worksheet.mergeCells(`A1:${String.fromCharCode(64 + this.columns.length)}1`);
+    //
+    //   // 动态调整行高
+    //   worksheet.getRow(1).height = 30;
+    //
+    //   // 设置列头
+    //   const headerRow = worksheet.addRow(
+    //     this.columns.map(col => col.label)
+    //   );
+    //   headerRow.font = {
+    //     bold: true,
+    //     color: { argb: 'FFFFFFFF' }
+    //   };
+    //   headerRow.fill = {
+    //     type: 'pattern',
+    //     pattern: 'solid',
+    //     fgColor: { argb: 'FF4F81BD' }
+    //   };
+    //
+    //   // 添加数据行
+    //   this.tableData.forEach(item => {
+    //     const rowData = this.columns.map(col => item[col.prop]);
+    //     worksheet.addRow(rowData);
+    //   });
+    //
+    //   // 导出文件
+    //   workbook.xlsx.writeBuffer().then(buffer => {
+    //     const blob = new Blob([buffer], { type: EXCEL_TYPE });
+    //     saveAs(blob, `月交通量报表_${new Date().toLocaleDateString()}.xlsx`);
+    //   });
+    // },
+
     /**
      * @Description 点击编辑按钮触发
      * @author qianyinggenian

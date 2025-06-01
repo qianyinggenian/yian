@@ -46,6 +46,14 @@ export const config = [
     }
   },
   {
+    path: '/exportExcel',
+    name: '数据导出',
+    component: () => import('@/views/exportExcel/index.vue'),
+    meta: {
+      title: '数据导出'
+    }
+  },
+  {
     path: '/test',
     name: 'test',
     component: test,
@@ -219,22 +227,22 @@ export const config = [
       title: '百度地图2'
     }
   },
-  {
-    path: '/mapTest3',
-    name: 'mapTest3',
-    component: () => import('@/views/mapTest/index3.vue'),
-    meta: {
-      title: '高德地图'
-    }
-  },
-  {
-    path: '/mapTest6',
-    name: 'mapTest6',
-    component: () => import('@/views/mapTest/index6.vue'),
-    meta: {
-      title: '高德地图6'
-    }
-  },
+  // {
+  //   path: '/mapTest3',
+  //   name: 'mapTest3',
+  //   component: () => import('@/views/mapTest/index3.vue'),
+  //   meta: {
+  //     title: '高德地图'
+  //   }
+  // },
+  // {
+  //   path: '/mapTest6',
+  //   name: 'mapTest6',
+  //   component: () => import('@/views/mapTest/index6.vue'),
+  //   meta: {
+  //     title: '高德地图6'
+  //   }
+  // },
   {
     path: '/customMenu',
     name: 'customMenu',
