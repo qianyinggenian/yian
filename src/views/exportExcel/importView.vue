@@ -26,18 +26,18 @@
             ></el-option>
           </el-select>
         </div>
-<!--         <div class="tool-item">-->
-<!--           <el-date-picker-->
-<!--               v-model="date"-->
-<!--               type="daterange"-->
-<!--               range-separator="至"-->
-<!--               value-format="yyyy-MM"-->
-<!--               format="yyyy-MM"-->
-<!--               start-placeholder="开始日期"-->
-<!--               end-placeholder="结束日期">-->
-<!--           </el-date-picker>-->
-<!--         </div>-->
-        <div>
+         <div class="tool-item">
+           <el-date-picker
+               v-model="date"
+               type="daterange"
+               range-separator="至"
+               value-format="yyyy-MM"
+               format="yyyy-MM"
+               start-placeholder="开始日期"
+               end-placeholder="结束日期">
+           </el-date-picker>
+         </div>
+        <div class="tool-item">
           <span style="color: white">路线编号位数：</span>
           <el-input-number v-model="number"></el-input-number>
         </div>
@@ -566,6 +566,30 @@ export default {
       height: 20px;
       width: 250px;
     }
+    .tool-item {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+
+      &:first-child {
+        width: 315px;
+      }
+      &:nth-child(2) {
+        width: 120px;
+      }
+      &:nth-child(3) {
+        width: 120px;
+      }
+      &:nth-child(4) {
+        width: 350px;
+      }
+      &:nth-child(5) {
+        width: 300px;
+        .el-input-number {
+          width: 140px;
+        }
+      }
+    }
   }
 }
 ::v-deep .el-input-number__increase {
@@ -590,5 +614,29 @@ export default {
 <style lang="scss">
 .el-picker-panel {
   background: #153552 !important;
+  border-color:#153552 !important;
+  .el-date-table td.in-range div
+  {
+      background-color: #526f9a;
+  }
+  .el-date-table td.prev-month {
+    color: #94979c;
+    //color: #0d5fe7;
+  }
+  .el-picker-panel__icon-btn {
+    color: #ffffff;
+  }
+}
+
+.el-range-editor {
+  .el-range-input {
+    background: transparent;
+  }
+}
+.el-date-editor {
+
+  .el-range-separator {
+    color: #ffffff;
+  }
 }
 </style>
