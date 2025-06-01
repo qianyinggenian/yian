@@ -14,7 +14,7 @@
           <label class="ui-upload">浏览<input ref="file" type="file" style="display: none;" @change="handleChange"/></label>
         </div>
         <div class="tool-item">
-         <el-input v-model="roadSection"  placeholder="路段编号"></el-input>
+         <el-input v-model="roadSection"  placeholder="观测点编号"></el-input>
         </div>
          <div class="tool-item">
           <el-select v-model="city" placeholder="请选择城市" class="ct-select">
@@ -486,7 +486,7 @@ export default {
       workbook.modified = new Date();
       workbook.lastPrinted = new Date();
 
-      const worksheet = workbook.addWorksheet('My Sheet', {
+      const worksheet = workbook.addWorksheet('月交通量', {
         views: [{ state: 'frozen', xSplit: 1, ySplit: 2 }]
       });
 
@@ -527,7 +527,7 @@ export default {
       workbook.xlsx.writeBuffer().then((buffer) => {
         const blob = new Blob([buffer], { type: EXCEL_TYPE });
         const [startDate, endDate] = this.date || ['', ''];
-        const fileName = `${siteName}-${this.city}-${this.roadSection}-${startDate}至${endDate}`;
+        const fileName = `${this.roadSection}-${this.city}-${siteName}-${startDate}至${endDate}`;
         saveAs(blob, `${fileName}.xlsx`);
       });
     }
