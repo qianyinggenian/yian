@@ -13,9 +13,9 @@
           <input type="text" class="ct-input" :value="filePath">
           <label class="ui-upload">浏览<input ref="file" type="file" style="display: none;" @change="handleChange"/></label>
         </div>
-        <div class="tool-item">
-         <el-input v-model="roadSection"  placeholder="观测点编号"></el-input>
-        </div>
+<!--        <div class="tool-item">-->
+<!--         <el-input v-model="roadSection"  placeholder="观测点编号"></el-input>-->
+<!--        </div>-->
          <div class="tool-item">
           <el-select v-model="city" placeholder="请选择城市" class="ct-select">
             <el-option
@@ -61,19 +61,38 @@
       </div>
     </div>
     <div slot="footer">
+      <div class="footer-container">
+
+        <div class="selected-value">
+          <el-select v-model="selectValue" placeholder="请选择" class="ct-select">
+            <el-option
+                v-for="item in selectList"
+                :key="item.observatoryNumber"
+                :label="item.observatoryName"
+                :value="item.observatoryNumber"
+            ></el-option>
+          </el-select>
+          <div style="margin: 0 16px">{{selectValue}}</div>
+
+          <el-button size="small"
+                     type="primary"
+                     @click="copyFn(selectValue)">复制</el-button>
+        </div>
+        <el-button size="small"
+                   type="primary"
+                   @click="handleReset">重置</el-button>
+        <el-button
+            size="small"
+            type="primary"
+            @click="setData"
+        >导出</el-button>
+      </div>
+
 <!--      <el-button-->
 <!--          size="small"-->
 <!--          type="primary"-->
 <!--          @click="handleSave"-->
 <!--      >确认</el-button>-->
-      <el-button size="small"
-                 type="primary"
-                 @click="handleReset">重置</el-button>
-      <el-button
-          size="small"
-          type="primary"
-          @click="setData"
-      >导出</el-button>
     </div>
   </proxy-dialog>
 </template>
@@ -84,6 +103,7 @@ import proxyDialog from '@/components/proxyDialog';
 import proxyTable from '@/components/proxyTable/index.vue';
 import ExcelJS from 'exceljs';
 import saveAs from 'file-saver';
+import { copyText } from '@/utils/util';
 export default {
   name: 'importView',
   components: {
@@ -93,6 +113,7 @@ export default {
   data () {
     return {
       roadSection: '',
+      selectValue: '',
       city: '南城',
       date: ['2025-01', '2025-05'],
       cityList: [
@@ -214,6 +235,7 @@ export default {
           minWidth: '150px'
         }
       ],
+      selectList: [],
       exportDataDate: '',
       tableData: [],
       loading: false,
@@ -227,10 +249,15 @@ export default {
   mounted () {
   },
   methods: {
+    copyFn (val) {
+      copyText(val);
+    },
     handleReset () {
       this.filePath = '';
       this.fileName = '';
       this.files = [];
+      this.selectList = [];
+      this.selectValue = '';
       this.fileList = [];
       this.tableData = [];
       if (this.$refs.file) {
@@ -431,6 +458,7 @@ export default {
      */
     handleClose () {
       this.isShowDialog = false;
+      this.handleReset();
       this.$emit('close', []);
     },
     /**
@@ -454,14 +482,19 @@ export default {
 
     setData () {
       const list = groupByName(this.tableData);
+      this.selectList = list;
       function groupByName (arr) {
         return Object.values(
           arr.reduce((acc, item) => {
             const key = item.observatoryName;
+            const routeNumber = item.routeNumber;
+            const observatoryNumber = item.observatoryNumber;
 
             if (!acc[key]) {
               acc[key] = {
                 observatoryName: key,
+                routeNumber,
+                observatoryNumber,
                 children: []
               };
             }
@@ -473,11 +506,11 @@ export default {
         );
       }
       for (const key of list) {
-        this.handleExport(key.children, key.observatoryName);
+        this.handleExport(key.children, key.routeNumber, key.observatoryName);
       }
       console.log('list', list);
     },
-    handleExport (exportData = [], siteName = 'excel导出数据') {
+    handleExport (exportData = [], routeNumber = '', siteName = 'excel导出数据') {
       const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'Me';
@@ -527,7 +560,7 @@ export default {
       workbook.xlsx.writeBuffer().then((buffer) => {
         const blob = new Blob([buffer], { type: EXCEL_TYPE });
         const [startDate, endDate] = this.date || ['', ''];
-        const fileName = `${this.roadSection}-${this.city}-${siteName}-${startDate}至${endDate}`;
+        const fileName = `${routeNumber}-${this.city}-${siteName}-${startDate}至${endDate}`;
         saveAs(blob, `${fileName}.xlsx`);
       });
     }
@@ -577,13 +610,11 @@ export default {
       &:nth-child(2) {
         width: 120px;
       }
+
       &:nth-child(3) {
-        width: 120px;
-      }
-      &:nth-child(4) {
         width: 350px;
       }
-      &:nth-child(5) {
+      &:nth-child(4) {
         width: 300px;
         .el-input-number {
           width: 140px;
@@ -637,6 +668,15 @@ export default {
 
   .el-range-separator {
     color: #ffffff;
+  }
+}
+.footer-container {
+  display: flex;
+  .selected-value {
+    display: flex;
+    color: white;
+    align-items: center;
+    margin-right: 150px;
   }
 }
 </style>
