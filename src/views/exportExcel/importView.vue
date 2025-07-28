@@ -13,9 +13,6 @@
           <input type="text" class="ct-input" :value="filePath">
           <label class="ui-upload">浏览<input ref="file" type="file" style="display: none;" @change="handleChange"/></label>
         </div>
-<!--        <div class="tool-item">-->
-<!--         <el-input v-model="roadSection"  placeholder="观测点编号"></el-input>-->
-<!--        </div>-->
          <div class="tool-item">
           <el-select v-model="city" placeholder="请选择城市" class="ct-select">
             <el-option
@@ -62,7 +59,6 @@
     </div>
     <div slot="footer">
       <div class="footer-container">
-
         <div class="selected-value">
           <el-select v-model="selectValue" placeholder="请选择" class="ct-select">
             <el-option
@@ -87,12 +83,6 @@
             @click="setData"
         >导出</el-button>
       </div>
-
-<!--      <el-button-->
-<!--          size="small"-->
-<!--          type="primary"-->
-<!--          @click="handleSave"-->
-<!--      >确认</el-button>-->
     </div>
   </proxy-dialog>
 </template>

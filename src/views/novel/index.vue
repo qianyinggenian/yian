@@ -570,6 +570,9 @@ export default {
         height: calc(100% - 32px - 5px - 42px);
         width: 100%;
         overflow-y: auto;
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: bold;
       }
       .btns-box {
         height: 42px;
