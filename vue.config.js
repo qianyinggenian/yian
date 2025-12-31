@@ -10,18 +10,19 @@ function resolve (dir) {
 }
 
 module.exports = {
-  publicPath: '/yian/',
+  // publicPath: '/yian/',
   // publicPath: process.env.NODE_ENV === 'production'
   //   ? '/yian/' : './',
+  publicPath: '/',
   lintOnSave: false,
   devServer: {
-    port: 8888,
+    port: 9000,
     hot: true,
     host: '0.0.0.0',
     proxy: {
       '/picsum.photos': { // 使用"/queue-admin"来代替 API头部，可随意命名
         // target: 'http://192.168.11.12:8080',  // 源地址 本地开发的API头部
-        target: 'localhost:8888', // 配置到服务器后端的API头部
+        target: 'localhost:9000', // 配置到服务器后端的API头部
         pathRewrite: {
           '^/picsum.photos': '/fastly.picsum.photos' // 路径重写，第一个与上面相同，第二个/queue-admin 为server.context-path（服务器的上下文）
         },
