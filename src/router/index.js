@@ -22,7 +22,7 @@ const routes = [
     }
   },
   {
-    path: '*',
+    path: 'fhhhu',
     name: '404',
     component: errorView,
     meta: {
