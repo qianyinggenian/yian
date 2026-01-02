@@ -82,18 +82,11 @@ module.exports = {
         pathRewrite: { '^/luoxiaxiaoshuo': '' }
       },
       '/api': { // 后台api接口代理
-        target: 'http://127.0.0.1:39060',
+        target: 'http://127.0.0.1:8080',
         ws: false,
         changeOrigin: true,
         pathRewrite: {
           '^/api': ''
-        }
-      },
-      '/test': { // 匹配以 /test 开头的请求
-        target: 'http://127.0.0.1:8080', // 转发到 Spring Boot
-        changeOrigin: true,
-        pathRewrite: {
-          '^/test': '/test' // 保持路径不变
         }
       }
     }

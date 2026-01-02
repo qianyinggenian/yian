@@ -1,7 +1,9 @@
 const constants = {
   whiteRequestList: [ // 请求白名单
     '/login',
-    '/test/hello'
+    '/test/hello',
+    '/test/detail',
+    '/sys/detail'
   ]
 };
 export default constants;

@@ -7,6 +7,7 @@
         <el-button @click="add">新增</el-button>
         <el-button @click="subtract">删除</el-button>
         <el-button @click="test">测试</el-button>
+        <el-button @click="test2">测试2</el-button>
         <div class="item" v-for="item in count" :key="item"></div>
       </div>
       <div class="right">
@@ -18,6 +19,7 @@
 </template>
 <script>
 import { listenMsg } from '@/utils/util';
+import userApi from '@/api/user/userApi';
 // import axios from 'axios';
 export default {
   components: {},
@@ -47,16 +49,17 @@ export default {
         this.count -= 1;
       }
     },
-    test () {
-      // 在 Vue 组件的 methods 或 mounted 中
-      this.http.get('http://127.0.0.1:8080/test/hello')
-        .then(response => {
-          console.log(response.data); // 输出: "Hello 李四"
-          this.message = response.data; // 绑定到 data 中的 message
-        })
-        .catch(error => {
-          console.error('请求失败:', error);
-        });
+    async test () {
+      const { code, data } = await userApi.getInfo();
+      if (code === 200) {
+        console.log('data', data);
+      }
+    },
+    async test2 () {
+      const { code, data } = await userApi.getInfo2();
+      if (code === 200) {
+        console.log('data', data);
+      }
     }
   }
 };
