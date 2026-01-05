@@ -15,7 +15,7 @@ export function get (url, params = {}) {
 /**
  * POST JSON 请求
  */
-export function post (url, data = {}) {
+export function postBody (url, data = {}) {
   return service({
     method: 'post',
     url,

@@ -8,6 +8,8 @@
         <el-button @click="subtract">删除</el-button>
         <el-button @click="test">测试</el-button>
         <el-button @click="test2">测试2</el-button>
+        <el-button @click="test3">测试3</el-button>
+        <el-button @click="test4">测试4</el-button>
         <div class="item" v-for="item in count" :key="item"></div>
       </div>
       <div class="right">
@@ -20,6 +22,8 @@
 <script>
 import { listenMsg } from '@/utils/util';
 import userApi from '@/api/user/userApi';
+import deptApi from '@/api/dept/index';
+import loginApi from '@/api/login/index';
 // import axios from 'axios';
 export default {
   components: {},
@@ -56,7 +60,31 @@ export default {
       }
     },
     async test2 () {
-      const { code, data } = await userApi.getInfo2();
+      const { code, data } = await userApi.getInfo2({ username: 'admin', password: '123456' });
+      if (code === 200) {
+        console.log('data', data);
+      }
+    },
+
+    async test3 () {
+      const params = {
+        page: 0, // 第1页 → 传 0（Spring 0-based）
+        size: 2,
+        sort: 'createDate,asc' // 注意：合并为一个字符串
+      };
+      const { code, data } = await deptApi.listJson(params);
+      if (code === 200) {
+        console.log('data', data);
+      }
+    },
+
+    async test4 () {
+      const params = {
+        page: 0, // 第1页 → 传 0（Spring 0-based）
+        size: 10,
+        sort: 'createDate,asc' // 注意：合并为一个字符串
+      };
+      const { code, data } = await loginApi.logout(params);
       if (code === 200) {
         console.log('data', data);
       }

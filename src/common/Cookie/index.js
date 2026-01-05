@@ -10,7 +10,7 @@ export const refreshTokenExpireTime = 23.5 * 60 * 60 * 1000; // 半小时
  * @author qianyinggenian
  * @date 2023/9/26
  */
-export function getToKen () {
+export function getToken () {
   return Cookies.get(yiAnToken);
 }
 

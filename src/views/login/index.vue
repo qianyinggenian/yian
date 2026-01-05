@@ -65,8 +65,8 @@
 
 <script>
 import JSEncrypt from 'jsencrypt/bin/jsencrypt';
-import { loginPost } from '@/api/login';
-import { PUBLICKEY, encryptionKey, decryptKey } from '@/RSA';
+import api from '@/api/login';
+import { encryptionKey, decryptKey } from '@/RSA';
 import { setRefreshToken, setToken, yiAnToken } from '@/common/Cookie';
 import 'particles.js';
 import particlesConfig from './Json/particles.json';
@@ -78,7 +78,7 @@ export default {
   data () {
     // 密钥对生成 http://web.chacuo.net/netrsakeypair
     return {
-      publicKey: PUBLICKEY,
+      publicKey: '',
       encryptionKey: encryptionKey,
       decryptKey: decryptKey,
       formData: {
@@ -118,8 +118,14 @@ export default {
     // this.$nextTick(() => {
     //   this.initUserData();
     // });
+    this.getPublicKey();
   },
   methods: {
+    getPublicKey () {
+      api.getPublicKey().then(res => {
+        this.publicKey = res.data.publicKey;
+      });
+    },
     initParticlesJS () {
       this.$nextTick(() => {
         // eslint-disable-next-line no-undef
@@ -161,13 +167,6 @@ export default {
     handleChange () {
       console.log('checked', this.checked);
     },
-    // initUserData () {
-    //   setTimeout(() => {
-    //     for (const key of userData) {
-    //       addData(instanceDB, 'userList', key);
-    //     }
-    //   }, 100);
-    // },
     handleLogin () {
       try {
         this.$refs.ruleForm.validate(async (valid) => {
@@ -184,15 +183,15 @@ export default {
               localStorage.removeItem('cu');
               localStorage.removeItem('pr');
             }
-            const result = await loginPost(params);
-            const { code, data, msg } = result;
+            const result = await api.login(params);
+            const { code, data, message: msg } = result;
             if (code === 200) {
               setToken(yiAnToken, data.token);
-              setRefreshToken(data.token);
+              setRefreshToken(data.refreshToken);
               this.$_store.commit('app/SET_USER_MSG', {
-                username: data.name,
+                username: data.username,
                 userId: data.userId,
-                account: data.account
+                account: data.account || ''
               });
               this.$nextTick(() => {
                 this.$router.push('/layout');

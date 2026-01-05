@@ -3,7 +3,9 @@ const constants = {
     '/login',
     '/test/hello',
     '/test/detail',
-    '/sys/detail'
+    '/sys/detail',
+    '/auth/login',
+    '/auth/getPublicKey'
   ]
 };
 export default constants;

@@ -7,7 +7,7 @@ import novel3 from '../views/novel/index.vue';
 import errorView from '../views/404';
 import { config } from '@/router/config';
 import home from '@/views/home/index.vue';
-import { getToKen, getRefreshToken } from '@/common/Cookie';
+import { getToken, getRefreshToken } from '@/common/Cookie';
 import constants from '@/common/constants';
 import store from '@/store';
 
@@ -81,7 +81,7 @@ router.beforeEach((to, from, next) => {
     next();
     return;
   }
-  if (getToKen() !== undefined || getRefreshToken() !== undefined) {
+  if (getToken() !== undefined || getRefreshToken() !== undefined) {
     next();
   } else {
     sessionStorage.clear();

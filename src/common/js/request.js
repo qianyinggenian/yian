@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getToken, getRefreshToken, setToken, setRefreshToken } from '@/common/Cookie';
+import { getToken, getRefreshToken, setToken, setRefreshToken, yiAnToken } from '@/common/Cookie';
 import constants from '@/common/constants';
 import store from '@/store';
 
@@ -26,7 +26,7 @@ function onRefreshed (newToken) {
 
 // 刷新 token 的专用请求（不走拦截器，避免循环）
 const refreshTokenRequest = (refreshToken) => {
-  return axios.post(`${baseURL}/auth/refresh-token`, {
+  return axios.post(`${baseURL}/auth/refresh`, {
     refreshToken
   });
 };
@@ -40,7 +40,8 @@ service.interceptors.request.use(config => {
 
   const token = getToken();
   if (token) {
-    config.headers.yiAnToKen = `yiAnToken ${token}`;
+    config.headers[yiAnToken] = `${yiAnToken} ${token}`;
+    config.headers.Authorization = `Bearer ${token}`;
   } else {
     // 无 token 且非白名单 → 跳转登录
     redirectToLogin();
@@ -75,7 +76,7 @@ service.interceptors.response.use(
             onRefreshed(newToken);
             // 重放当前失败的请求
             config._retry = true;
-            config.headers.yiAnToKen = `yiAnToken ${newToken}`;
+            config.headers[yiAnToken] = `${yiAnToken} ${newToken}`;
             return service(config);
           } catch (refreshError) {
             // 刷新失败，清除登录状态
@@ -88,7 +89,7 @@ service.interceptors.response.use(
           // 正在刷新中，将请求加入队列
           return new Promise(resolve => {
             subscribeTokenRefresh(token => {
-              config.headers.yiAnToKen = `yiAnToken ${token}`;
+              config.headers[yiAnToken] = `${yiAnToken} ${token}`;
               resolve(service(config));
             });
           });

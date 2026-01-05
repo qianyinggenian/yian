@@ -1,6 +1,6 @@
 import axios from 'axios';
 import Mock from 'mockjs-async';
-import { getRefreshToken, getToKen, setRefreshToken, setToken, yiAnToken } from '@/common/Cookie';
+import { getRefreshToken, getToken, setRefreshToken, setToken, yiAnToken } from '@/common/Cookie';
 import constants from '@/common/constants';
 import store from '@/store';
 
@@ -15,8 +15,8 @@ mockAjax.interceptors.request.use((config) => {
   if (constants.whiteRequestList.includes(config.url.split('?')[0])) {
     return config;
   }
-  if (getToKen() !== undefined) {
-    config.headers.yiAnToKen = `yiAnToken ${getToKen()}`;
+  if (getToken() !== undefined) {
+    config.headers.yiAnToKen = `yiAnToken ${getToken()}`;
     if (getRefreshToken() === undefined) {
       const token = Random.string('lower', 20);
       setToken(yiAnToken, token);
