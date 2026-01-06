@@ -104,12 +104,12 @@ service.interceptors.response.use(
 );
 
 function redirectToLogin () {
-  store.commit('navbar/SET_CLOSE_ALL_TABS');
-  sessionStorage.clear();
-  // 清除 token
-  setToken('');
-  setRefreshToken('');
-  window.location.href = '/'; // 更推荐用 router.push('/')
+  // store.commit('navbar/SET_CLOSE_ALL_TABS');
+  // sessionStorage.clear();
+  // // 清除 token
+  // setToken('');
+  // setRefreshToken('');
+  // window.location.href = '/'; // 更推荐用 router.push('/')
 }
 
 export default service;

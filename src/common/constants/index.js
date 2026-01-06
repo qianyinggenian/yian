@@ -1,9 +1,6 @@
 const constants = {
-  whiteRequestList: [ // 请求白名单
+  whiteRequestList: [ // 请求
     '/login',
-    '/test/hello',
-    '/test/detail',
-    '/sys/detail',
     '/auth/login',
     '/auth/getPublicKey'
   ]

@@ -78,38 +78,6 @@ export default {
       if (code === 200) {
         console.log('data', data);
       }
-      const list = [
-        {
-          id: 'root',
-          name: '根节点',
-          parentId: 'root',
-          parentIds: 'root'
-        },
-        {
-          id: '1-1',
-          name: '1-1',
-          parentId: 'root',
-          parentIds: 'root'
-        },
-        {
-          id: '1-1-1',
-          name: '1-1-1',
-          parentId: '1-1',
-          parentIds: 'root,1-1'
-        },
-        {
-          id: '2-1',
-          name: '2-1',
-          parentId: '2-1',
-          parentIds: '2-1'
-        },
-        {
-          id: '2-1-1',
-          name: '2-1-1',
-          parentId: '2-1',
-          parentIds: 'root,2-1'
-        }
-      ];
     },
 
     async test4 () {

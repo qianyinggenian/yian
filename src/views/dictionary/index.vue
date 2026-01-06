@@ -1,7 +1,9 @@
 <script>
 import api from '@/api/dictionary';
+import list from './comp/list.vue';
+import addNode from './comp/add-node.vue';
 export default {
-  components: {},
+  components: { list, addNode },
   data () {
     return {
       defaultProps: {
@@ -11,7 +13,8 @@ export default {
       },
       treeData: [],
       defaultExpandedKeys: [],
-      form: {}
+      form: {},
+      isShowAddNode: false
     };
   },
   props: {},
@@ -26,12 +29,37 @@ export default {
       const { code, data } = await api.getTree();
       if (code === 200) {
         this.treeData = data.list || [];
+        this.defaultExpandedKeys = this.collectKeys(this.treeData);
         console.log('treeData', this.treeData);
       }
     },
     handleNodeClick (treeNode) {},
-    handleAdd (treeNode) {},
-    handleEdit (treeNode) {}
+    handleAdd (treeNode) {
+      console.log(treeNode);
+      this.isShowAddNode = true;
+      this.$nextTick(() => {
+        this.$refs.addNodeRef.getInfo({ type: 'add', treeNode });
+      });
+    },
+    collectKeys (nodes, depth = 1, maxDepth = 2) {
+      const keys = [];
+      if (depth > maxDepth || !nodes) return keys;
+
+      for (const node of nodes) {
+        keys.push(node.id); // 当前层级节点需要展开，才能看到下一级
+        if (node.children && node.children.length) {
+          this.collectKeys(node.children, depth + 1, maxDepth);
+        }
+      }
+      return keys;
+    },
+    handleEdit (treeNode) {},
+    handleClose (flag) {
+      this.isShowAddNode = false;
+      if (flag) {
+        this.getTree();
+      }
+    }
   }
 };
 
@@ -57,11 +85,11 @@ export default {
              </div>
            </div>
         </template>
-
       </el-tree>
+      <addNode ref="addNodeRef" v-if="isShowAddNode" @close="handleClose"/>
     </div>
     <div slot="right" class="right">
-
+      <list ref="listRef"/>
     </div>
   </layout>
 </template>
