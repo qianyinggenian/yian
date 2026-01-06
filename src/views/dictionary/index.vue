@@ -29,7 +29,9 @@ export default {
         console.log('treeData', this.treeData);
       }
     },
-    handleNodeClick (treeNode) {}
+    handleNodeClick (treeNode) {},
+    handleAdd (treeNode) {},
+    handleEdit (treeNode) {}
   }
 };
 
@@ -46,12 +48,12 @@ export default {
           highlight-current
           :default-expanded-keys="defaultExpandedKeys"
           @node-click="handleNodeClick">
-        <template #default="{ node, data }">
+        <template #default="{ data }">
            <div class="custom-tree-node">
-             <div class="text">{{data.text}}{{data.text}}{{data.text}}{{data.text}}</div>
+             <div class="text">{{data.text}}</div>
              <div class="btns-box">
-               <i class="el-icon-plus"></i>
-               <i class="el-icon-edit"></i>
+               <i class="el-icon-plus" @click.stop="handleAdd(data)"></i>
+               <i class="el-icon-edit" v-if="data.type !=='root'" @click.stop="handleEdit(data)"></i>
              </div>
            </div>
         </template>
@@ -59,15 +61,7 @@ export default {
       </el-tree>
     </div>
     <div slot="right" class="right">
-      <el-form ref="form" :model="form" label-width="80px">
-        <el-form-item label="名称">
-          <el-input v-model="form.name"></el-input>
-        </el-form-item>
-        <el-form-item label="描述">
-          <el-input v-model="form.description"></el-input>
-        </el-form-item>
-        <el-form-item label="图标"></el-form-item>
-      </el-form>
+
     </div>
   </layout>
 </template>
