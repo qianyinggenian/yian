@@ -307,4 +307,20 @@ $color: #51D1FF;
     width: 100% !important;
   }
 }
+.left {
+  height: 100%;
+  .el-tree {
+    height: 100%;
+    background: transparent;
+    ::v-deep .el-tree-node__content:hover {
+      background-color: #409eff !important;
+    }
+    ::v-deep .el-tree-node:focus > .el-tree-node__content {
+      background-color: red !important;
+    }
+    ::v-deep .el-tree-node.is-current > .el-tree-node__content {
+      background-color: red !important;
+    }
+  }
+}
 </style>

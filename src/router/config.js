@@ -34,6 +34,14 @@ export const config = [
         meta: {
           title: '用户管理'
         }
+      },
+      {
+        path: '/dictionary',
+        name: 'dictionary',
+        component: () => import('@/views/dictionary/index.vue'),
+        meta: {
+          title: '字典管理'
+        }
       }
     ]
   },

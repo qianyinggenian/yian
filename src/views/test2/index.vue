@@ -10,6 +10,7 @@
         <el-button @click="test2">测试2</el-button>
         <el-button @click="test3">测试3</el-button>
         <el-button @click="test4">测试4</el-button>
+        <el-button @click="test5">测试5</el-button>
         <div class="item" v-for="item in count" :key="item"></div>
       </div>
       <div class="right">
@@ -24,6 +25,7 @@ import { listenMsg } from '@/utils/util';
 import userApi from '@/api/user/userApi';
 import deptApi from '@/api/dept/index';
 import loginApi from '@/api/login/index';
+import dictionaryApi from '@/api/dictionary/index';
 // import axios from 'axios';
 export default {
   components: {},
@@ -76,6 +78,38 @@ export default {
       if (code === 200) {
         console.log('data', data);
       }
+      const list = [
+        {
+          id: 'root',
+          name: '根节点',
+          parentId: 'root',
+          parentIds: 'root'
+        },
+        {
+          id: '1-1',
+          name: '1-1',
+          parentId: 'root',
+          parentIds: 'root'
+        },
+        {
+          id: '1-1-1',
+          name: '1-1-1',
+          parentId: '1-1',
+          parentIds: 'root,1-1'
+        },
+        {
+          id: '2-1',
+          name: '2-1',
+          parentId: '2-1',
+          parentIds: '2-1'
+        },
+        {
+          id: '2-1-1',
+          name: '2-1-1',
+          parentId: '2-1',
+          parentIds: 'root,2-1'
+        }
+      ];
     },
 
     async test4 () {
@@ -85,6 +119,14 @@ export default {
         sort: 'createDate,asc' // 注意：合并为一个字符串
       };
       const { code, data } = await loginApi.logout(params);
+      if (code === 200) {
+        console.log('data', data);
+      }
+    },
+
+    async test5 () {
+      const params = {};
+      const { code, data } = await dictionaryApi.getTree(params);
       if (code === 200) {
         console.log('data', data);
       }
