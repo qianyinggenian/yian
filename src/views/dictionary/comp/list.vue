@@ -112,12 +112,6 @@ export default {
       @edit="handleEdit"
       @add="handleAdd"
   >
-    <template v-slot:operation="{row}">
-      <!--操作列插槽-->
-      <div class="btns">
-        <span @click="handleEdit(row)">编辑</span>
-      </div>
-    </template>
   </proxyTable>
 </template>
 
