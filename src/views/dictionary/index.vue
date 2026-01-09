@@ -33,7 +33,13 @@ export default {
         console.log('treeData', this.treeData);
       }
     },
-    handleNodeClick (treeNode) {},
+    handleNodeClick (treeNode) {
+      if (treeNode.type === '1') {
+        this.$nextTick(() => {
+          this.$refs.listRef.getListJson({ treeNode, page: 0 });
+        });
+      }
+    },
     handleAdd (treeNode) {
       this.isShowAddNode = true;
       this.$nextTick(() => {

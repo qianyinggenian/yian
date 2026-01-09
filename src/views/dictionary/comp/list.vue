@@ -1,6 +1,7 @@
 <script>
 
 import proxyTable from '@/components/proxyTable/index.vue';
+import api from '@/api/dictionary';
 export default {
   components: { proxyTable },
   data () {
@@ -74,6 +75,19 @@ export default {
   created () {},
   mounted () {},
   methods: {
+    async getListJson (obj) {
+      const { treeNode, page } = obj;
+      const params = {
+        page: page || page === 0 ? page : this.page, // 第1页 → 传 0（Spring 0-based）
+        size: 2,
+        code: treeNode.code,
+        sort: 'createDate,asc' // 注意：合并为一个字符串
+      };
+      const { code, data } = await api.listJson(params);
+      if (code === 200) {
+        console.log('data', data);
+      }
+    },
     handleEdit (row) {},
     handleAdd () {}
   }
