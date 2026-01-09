@@ -85,10 +85,12 @@ export default {
       };
       const { code, data } = await api.listJson(params);
       if (code === 200) {
-        console.log('data', data);
+        this.tableData = data.data || [];
       }
     },
-    handleEdit (row) {},
+    handleEdit (row) {
+      console.log('row', row);
+    },
     handleAdd () {}
   }
 };
