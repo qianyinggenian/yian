@@ -123,12 +123,12 @@ export default {
      * @date 2023/10/10
      */
     async getInfo (params) {
-      const { type, id = '', treeNode } = params;
+      const { type, treeNode } = params;
       this.treeNode = treeNode;
       this.isShowDialog = true;
       this.type = type;
       this.disabled = type === 'show';
-      const result = await api[type === 'add' ? 'addNode' : 'editNode']({ id });
+      const result = await api[type === 'add' ? 'addNode' : 'edit']({ id: treeNode.id });
       const { code, data, msg } = result;
       if (code === 200) {
         this.ruleForm = data.entity || {};
@@ -172,7 +172,7 @@ export default {
             const { code, message: msg } = result;
             if (code === 200) {
               this.$message.success(msg);
-              this.handleClose();
+              this.handleClose(true);
             } else {
               this.$message.error(msg);
             }

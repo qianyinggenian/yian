@@ -35,7 +35,6 @@ export default {
     },
     handleNodeClick (treeNode) {},
     handleAdd (treeNode) {
-      console.log(treeNode);
       this.isShowAddNode = true;
       this.$nextTick(() => {
         this.$refs.addNodeRef.getInfo({ type: 'add', treeNode });
@@ -53,7 +52,12 @@ export default {
       }
       return keys;
     },
-    handleEdit (treeNode) {},
+    handleEdit (treeNode) {
+      this.isShowAddNode = true;
+      this.$nextTick(() => {
+        this.$refs.addNodeRef.getInfo({ type: 'edit', treeNode });
+      });
+    },
     handleClose (flag) {
       this.isShowAddNode = false;
       if (flag) {
@@ -80,7 +84,7 @@ export default {
            <div class="custom-tree-node">
              <div class="text">{{data.text}}</div>
              <div class="btns-box">
-               <i class="el-icon-plus" @click.stop="handleAdd(data)"></i>
+               <i class="el-icon-plus" @click.stop="handleAdd(data)" v-if="data.type !=='1'"></i>
                <i class="el-icon-edit" v-if="data.type !=='root'" @click.stop="handleEdit(data)"></i>
              </div>
            </div>
