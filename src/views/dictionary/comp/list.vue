@@ -2,8 +2,9 @@
 
 import proxyTable from '@/components/proxyTable/index.vue';
 import api from '@/api/dictionary';
+import AddEdit from './add-edit.vue';
 export default {
-  components: { proxyTable },
+  components: { AddEdit, proxyTable },
   data () {
     return {
       value: '',
@@ -27,22 +28,19 @@ export default {
         {
           prop: 'code',
           label: '编码值',
-          minWidth: '250px'
+          minWidth: '150px'
         },
         {
           prop: 'displayName',
-          label: '显示值',
-          minWidth: '250px'
+          label: '显示值'
         },
         {
           prop: 'displayValue',
-          label: '隐藏值',
-          minWidth: '350px'
+          label: '隐藏值'
         },
         {
           prop: 'effectiveFlag',
-          label: '是否有效',
-          minWidth: '250px'
+          label: '是否有效'
         }
       ],
       tableData: [],
@@ -66,7 +64,10 @@ export default {
           svg: 'remove',
           color: 'red'
         }
-      ]
+      ],
+      isShowAddEdit: false,
+      actionParams: {},
+      treeNode: {}
     };
   },
   props: {},
@@ -77,6 +78,8 @@ export default {
   methods: {
     async getListJson (obj) {
       const { treeNode, page } = obj;
+      this.actionParams = obj;
+      this.treeNode = treeNode;
       const params = {
         page: page || page === 0 ? page : this.page, // 第1页 → 传 0（Spring 0-based）
         size: 2,
@@ -90,31 +93,61 @@ export default {
     },
     handleEdit (row) {
       console.log('row', row);
+      this.isShowAddEdit = true;
+      const params = {
+        type: 'edit',
+        id: row.id
+      };
+      this.$nextTick(() => {
+        this.$refs.addEditRef.getFormData(params);
+      });
     },
-    handleAdd () {}
+    handleAdd () {
+      this.isShowAddEdit = true;
+      const params = {
+        type: 'add',
+        id: this.treeNode.id,
+        treeNode: this.treeNode
+      };
+      this.$nextTick(() => {
+        this.$refs.addEditRef.getFormData(params);
+      });
+    },
+    handleClose (flag) {
+      this.isShowAddEdit = false;
+      if (flag) {
+        this.getListJson(this.actionParams);
+      }
+    }
   }
 };
 </script>
 
 <template>
-  <proxyTable
-      ref="proxyTable"
-      :table-btns="tableBtns"
-      :table-data="tableData"
-      table-title="表格标题（注：表中数据均为MockJs随机生成的数据）"
-      :columns="columns"
-      :operations="operations"
-      :pageSize="50"
-      :total="tableData.length"
-      :isCheckboxFixed="true"
-      :is-index-fixed="true"
-      :is-show-default-tool-bar="true"
-      @edit="handleEdit"
-      @add="handleAdd"
-  >
-  </proxyTable>
+  <div class="container">
+    <proxyTable
+        ref="proxyTable"
+        :table-btns="tableBtns"
+        :table-data="tableData"
+        table-title="数据字典"
+        :columns="columns"
+        :operations="operations"
+        :pageSize="50"
+        operation-width="150px"
+        :total="tableData.length"
+        :isCheckboxFixed="true"
+        :is-index-fixed="true"
+        :is-show-default-tool-bar="true"
+        @edit="handleEdit"
+        @add="handleAdd"
+    >
+    </proxyTable>
+    <add-edit ref="addEditRef" v-if="isShowAddEdit" @close="handleClose"/>
+  </div>
 </template>
 
 <style scoped lang="scss">
-
+.container {
+  height: 100%;
+}
 </style>

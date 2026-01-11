@@ -73,33 +73,16 @@ export default {
     return {
       type: 'add',
       ruleForm: {
-        isAdmin: ''
       },
       rules: {
         name: [
           { required: true, message: '请输入', trigger: 'blur' }
         ],
-        account: [
+        code: [
           { required: true, message: '请输入', trigger: 'blur' }
-        ],
-        password: [
-          { required: true, message: '请输入', trigger: 'blur' }
-        ],
-        confirmPassword: [
-          { required: true, message: '请输入', trigger: 'blur' }
-        ],
-        status: [
-          { required: true, message: '请选择', trigger: 'change' }
-        ],
-        isAdmin: [
-          { required: true, message: '请选择', trigger: 'change' }
         ],
         type: [
           { required: true, message: '请选择', trigger: 'change' }
-        ],
-        email: [
-          { required: true, message: '请输入邮箱地址', trigger: 'blur' },
-          { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }
         ]
       },
       typeOptions: [
@@ -128,14 +111,10 @@ export default {
       this.isShowDialog = true;
       this.type = type;
       this.disabled = type === 'show';
-      const result = await api[type === 'add' ? 'addNode' : 'edit']({ id: treeNode.id });
+      const result = await api[type === 'add' ? 'add' : 'edit']({ id: treeNode.id });
       const { code, data, msg } = result;
       if (code === 200) {
         this.ruleForm = data.entity || {};
-        // this.typeOptions = data.dictionaryTypeList || [];
-        const { confirmPassword, password } = this.ruleForm;
-        this.ruleForm.password = password ? this.decrypt(password) : password;
-        this.ruleForm.confirmPassword = confirmPassword ? this.decrypt(confirmPassword) : confirmPassword;
       } else {
         this.$message.error(msg);
       }
@@ -168,7 +147,7 @@ export default {
             } else {
               params = { ...this.ruleForm };
             }
-            const result = await api[this.type === 'add' ? 'saveNode' : 'userUpdate'](params);
+            const result = await api[this.type === 'add' ? 'save' : 'userUpdate'](params);
             const { code, message: msg } = result;
             if (code === 200) {
               this.$message.success(msg);
