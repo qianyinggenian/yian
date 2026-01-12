@@ -74,8 +74,10 @@ export default {
   computed: {},
   watch: {},
   created () {},
-  mounted () {},
+  mounted () {
+  },
   methods: {
+
     async getListJson (obj) {
       const { treeNode, page } = obj;
       this.actionParams = obj;

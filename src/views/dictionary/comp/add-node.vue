@@ -111,7 +111,7 @@ export default {
       this.isShowDialog = true;
       this.type = type;
       this.disabled = type === 'show';
-      const result = await api[type === 'add' ? 'add' : 'edit']({ id: treeNode.id });
+      const result = await api[type === 'add' ? 'addNode' : 'editNode']({ id: treeNode.id });
       const { code, data, msg } = result;
       if (code === 200) {
         this.ruleForm = data.entity || {};
@@ -142,12 +142,13 @@ export default {
               params = {
                 ...this.ruleForm,
                 parentIds: `${this.treeNode.parentIds},${this.treeNode.id}`,
-                parentId: this.treeNode.id
+                parentId: this.treeNode.id,
+                isNode: '1'
               };
             } else {
-              params = { ...this.ruleForm };
+              params = { ...this.ruleForm, isNode: '1' };
             }
-            const result = await api[this.type === 'add' ? 'save' : 'userUpdate'](params);
+            const result = await api[this.type === 'add' ? 'saveNode' : 'userUpdate'](params);
             const { code, message: msg } = result;
             if (code === 200) {
               this.$message.success(msg);

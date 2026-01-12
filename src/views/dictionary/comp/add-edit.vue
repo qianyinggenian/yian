@@ -19,6 +19,12 @@ export default {
         code: [
           { required: true, message: '请输入', trigger: 'blur' }
         ],
+        displayName: [
+          { required: true, message: '请输入', trigger: 'blur' }
+        ],
+        displayValue: [
+          { required: true, message: '请输入', trigger: 'blur' }
+        ],
         effectiveFlag: [
           { required: true, message: '请选择', trigger: 'change' }
         ]
@@ -47,7 +53,8 @@ export default {
           code: treeNode.code,
           name: treeNode.name,
           parentId: treeNode.parentId,
-          parentIds: treeNode.parentIds
+          parentIds: treeNode.parentIds,
+          effectiveFlag: '1'
         };
         return;
       }
@@ -62,7 +69,9 @@ export default {
       try {
         this.$refs.ruleForm.validate(async (valid) => {
           if (valid) {
-            const result = await api.save(this.formData);
+            const result = await api.save({
+              ...this.formData, isNode: '0'
+            });
             const { code, message: msg } = result;
             if (code === 200) {
               this.$message.success(msg);

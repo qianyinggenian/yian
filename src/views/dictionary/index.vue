@@ -30,7 +30,6 @@ export default {
       if (code === 200) {
         this.treeData = data.list || [];
         this.defaultExpandedKeys = this.collectKeys(this.treeData);
-        console.log('treeData', this.treeData);
       }
     },
     handleNodeClick (treeNode) {

@@ -5,5 +5,8 @@ export default {
   getTree: (params) => postForm('/sys/dictionary/getTree', params),
   add: (params) => postForm('/sys/dictionary/add', params),
   edit: (params) => get('/sys/dictionary/edit', params),
-  save: (params) => postBody('/sys/dictionary/save', params)
+  save: (params) => postBody('/sys/dictionary/save', params),
+  addNode: (params) => postForm('/sys/dictionary/addNode', params),
+  editNode: (params) => get('/sys/dictionary/editNode', params),
+  saveNode: (params) => postBody('/sys/dictionary/saveNode', params)
 };
