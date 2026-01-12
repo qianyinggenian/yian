@@ -12,7 +12,7 @@
       :is-index-fixed="true"
       :diy-get-list="diyGetList"
       :is-show-default-tool-bar="true"
-      @edit="handleEdit"
+      @on-edit="handleEdit"
       @add="handleAdd"
       @export="handleExport"
   >
