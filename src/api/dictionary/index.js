@@ -8,5 +8,6 @@ export default {
   save: (params) => postBody('/sys/dictionary/save', params),
   addNode: (params) => postForm('/sys/dictionary/addNode', params),
   editNode: (params) => get('/sys/dictionary/editNode', params),
-  saveNode: (params) => postBody('/sys/dictionary/saveNode', params)
+  saveNode: (params) => postBody('/sys/dictionary/saveNode', params),
+  remove: (params) => postForm('/sys/dictionary/remove', params)
 };

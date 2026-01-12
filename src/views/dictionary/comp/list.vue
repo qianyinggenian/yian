@@ -67,7 +67,8 @@ export default {
       ],
       isShowAddEdit: false,
       actionParams: {},
-      treeNode: {}
+      treeNode: {},
+      selections: []
     };
   },
   props: {},
@@ -93,8 +94,7 @@ export default {
         this.tableData = data.data || [];
       }
     },
-    handleEdit (row) {
-      console.log('row', row);
+    onEdit (row) {
       this.isShowAddEdit = true;
       const params = {
         type: 'edit',
@@ -120,6 +120,40 @@ export default {
       if (flag) {
         this.getListJson(this.actionParams);
       }
+    },
+    handleSelect (selection) {
+      console.log('selection', selection);
+      this.selections = selection;
+    },
+
+    handleRemove (row) {
+      const ids = this.selections.map(item => item.id);
+      if (ids.length === 0) {
+        this.$message({
+          type: 'info',
+          message: '请选择要删除的项'
+        });
+        return;
+      }
+      this.$confirm('此操作将永久删除该文件, 是否继续?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        const { code } = await api.remove({ ids: ids.toString() });
+        if (code === 200) {
+          await this.getListJson(this.actionParams);
+          this.$message({
+            type: 'success',
+            message: '删除成功!'
+          });
+        }
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消删除'
+        });
+      });
     }
   }
 };
@@ -140,8 +174,10 @@ export default {
         :isCheckboxFixed="true"
         :is-index-fixed="true"
         :is-show-default-tool-bar="true"
-        @edit="handleEdit"
+        @on-edit="onEdit"
         @add="handleAdd"
+        @remove="handleRemove"
+        @select="handleSelect"
     >
     </proxyTable>
     <add-edit ref="addEditRef" v-if="isShowAddEdit" @close="handleClose"/>

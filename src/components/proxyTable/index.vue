@@ -400,7 +400,7 @@ export default {
      * @date 2023/9/27
      */
     handleClickBtn (type, row) {
-      this.$emit(type, row);
+      this.$emit(`on-${type}`, row);
     },
     /**
      * @Description 点击搜索按钮触发
