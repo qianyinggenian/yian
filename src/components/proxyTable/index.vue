@@ -1,26 +1,27 @@
 <template>
   <div class="layout-responsive-auto--column proxy-table-container">
-    <slot v-if="isShowSlotToolBar" name="toolBar"></slot>
     <div v-if="isShowDefaultToolBar"
          class="default-toolBar"
          :class="{'default-toolBar-end':operations.length === 0}"
     >
-      <div class="operations-box" v-if="operations && operations.length">
-        <el-button
-            size="small"
-            :type="item?.type?item.type:(typeObj[item.value]?typeObj[item.value]:'primary')"
-            v-for="item in operations"
-            :key="item.value"
-            @click="handleClick(item)"
-        >
-          <svg-icon
-              :size="12"
-              :icon-class="item?.svg?item.svg:(operationSvg[item.value]?operationSvg[item.value]: 'btn4')"
-              :fill="item?.fill?item.fill: ''"
+      <div class="operations-box">
+        <slot  name="toolBar">
+          <el-button
+              size="small"
+              :type="item?.type?item.type:(typeObj[item.value]?typeObj[item.value]:'primary')"
+              v-for="item in operations"
+              :key="item.value"
+              @click="handleClick(item)"
           >
-          </svg-icon>
-          {{ item.label }}
-        </el-button>
+            <svg-icon
+                :size="12"
+                :icon-class="item?.svg?item.svg:(operationSvg[item.value]?operationSvg[item.value]: 'btn4')"
+                :fill="item?.fill?item.fill: ''"
+            >
+            </svg-icon>
+            {{ item.label }}
+          </el-button>
+        </slot>
       </div>
       <div class="toolbar" v-if="isShowToolBar">
         <slot class="search-box" name="search-box"></slot>

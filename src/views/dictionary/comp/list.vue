@@ -77,6 +77,7 @@ export default {
       const { treeNode, page } = obj;
       this.actionParams = obj;
       this.treeNode = treeNode;
+      console.log('treeNode', treeNode);
       const params = {
         page: page || page === 0 ? page : this.page, // 第1页 → 传 0（Spring 0-based）
         size: 2,
@@ -123,10 +124,7 @@ export default {
     handleRemove () {
       const ids = this.selections.map(item => item.id);
       if (ids.length === 0) {
-        this.$message({
-          type: 'info',
-          message: '请选择要删除的项'
-        });
+        this.$message.info('请选择要删除的项');
         return;
       }
       this.$confirm('确定删除选中的数据吗?', '提示', {
@@ -188,13 +186,18 @@ export default {
         :total="tableData.length"
         :isCheckboxFixed="true"
         :is-index-fixed="true"
+        :is-show-tool-bar="false"
         :is-show-default-tool-bar="true"
         @on-edit="onEdit"
         @on-remove="onRemove"
-        @add="handleAdd"
-        @remove="handleRemove"
         @select="handleSelect"
     >
+      <template #toolBar>
+        <my-button label="新增" type="primary" :disabled="treeNode.type !=='1'" iconClass="新增"  @onClick="handleAdd">
+        </my-button>
+        <my-button label="删除" type="danger"  iconClass="删除"  @onClick="handleRemove">
+        </my-button>
+      </template>
     </proxyTable>
     <add-edit ref="addEditRef" v-if="isShowAddEdit" @close="handleClose"/>
   </div>

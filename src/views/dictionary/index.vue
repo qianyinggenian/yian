@@ -14,7 +14,8 @@ export default {
       treeData: [],
       defaultExpandedKeys: [],
       form: {},
-      isShowAddNode: false
+      isShowAddNode: false,
+      currentNode: {}
     };
   },
   props: {},
@@ -30,9 +31,13 @@ export default {
       if (code === 200) {
         this.treeData = data.list || [];
         this.defaultExpandedKeys = this.collectKeys(this.treeData);
+        this.$nextTick(() => {
+          this.$refs.tree.setCurrentKey(this.currentNode.id);
+        });
       }
     },
     handleNodeClick (treeNode) {
+      this.currentNode = treeNode;
       if (treeNode.type === '1') {
         this.$nextTick(() => {
           this.$refs.listRef.getListJson({ treeNode, page: 0 });
@@ -40,27 +45,52 @@ export default {
       }
     },
     handleAdd (treeNode) {
+      this.currentNode = treeNode;
       this.isShowAddNode = true;
       this.$nextTick(() => {
         this.$refs.addNodeRef.getInfo({ type: 'add', treeNode });
       });
     },
-    collectKeys (nodes, depth = 1, maxDepth = 2) {
-      const keys = [];
-      if (depth > maxDepth || !nodes) return keys;
+    collectKeys (nodes, depth = 1) {
+      if (depth > 2) return []; // 超过第2层，不再收集
 
-      for (const node of nodes) {
-        keys.push(node.id); // 当前层级节点需要展开，才能看到下一级
-        if (node.children && node.children.length) {
-          this.collectKeys(node.children, depth + 1, maxDepth);
+      return nodes.reduce((acc, node) => {
+        acc.push(node.id); // 当前层节点始终收集
+
+        // 只有在 depth < 2 时才继续递归子节点（因为子节点是下一层）
+        if (depth < 2 && node.children && node.children.length) {
+          acc.push(...this.collectKeys(node.children, depth + 1));
         }
-      }
-      return keys;
+
+        return acc;
+      }, []);
     },
     handleEdit (treeNode) {
+      this.currentNode = treeNode;
       this.isShowAddNode = true;
       this.$nextTick(() => {
         this.$refs.addNodeRef.getInfo({ type: 'edit', treeNode });
+      });
+    },
+    handleRemove (treeNode) {
+      this.$confirm('确定删除该节点及其子节点吗?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        const { code } = await api.removeNode({ id: treeNode.id });
+        if (code === 200) {
+          await this.getTree();
+          this.$message({
+            type: 'success',
+            message: '删除成功!'
+          });
+        }
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消删除'
+        });
       });
     },
     handleClose (flag) {
@@ -89,8 +119,9 @@ export default {
            <div class="custom-tree-node">
              <div class="text">{{data.text}}</div>
              <div class="btns-box">
-               <i class="el-icon-plus" @click.stop="handleAdd(data)" v-if="data.type !=='1'"></i>
-               <i class="el-icon-edit" v-if="data.type !=='root'" @click.stop="handleEdit(data)"></i>
+               <i class="el-icon-plus" title="新增" @click.stop="handleAdd(data)" v-if="data.type !=='1'"></i>
+               <i class="el-icon-edit" title="编辑" v-if="data.type !=='root'" @click.stop="handleEdit(data)"></i>
+               <i class="el-icon-close" title="删除" style="color: red" v-if="data.type !=='root'" @click.stop="handleRemove(data)"></i>
              </div>
            </div>
         </template>
@@ -114,7 +145,7 @@ export default {
 
   // 👇 关键：让 .text 能正确 ellipsis
   .text {
-    width: calc(100% - 40px);;
+    width: calc(100% - 60px);;
     min-width: 0; /* ⭐ 必须加这一行！ */
     overflow: hidden;
     text-overflow: ellipsis;
@@ -122,7 +153,7 @@ export default {
   }
 
   .btns-box {
-    width: 40px;
+    width: 60px;
     flex-shrink: 0;
     display: flex;
     i {

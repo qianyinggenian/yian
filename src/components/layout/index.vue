@@ -313,13 +313,13 @@ $color: #51D1FF;
     height: 100%;
     background: transparent;
     ::v-deep .el-tree-node__content:hover {
-      background-color: #409eff !important;
+      background-color: #1d507d !important;
     }
     ::v-deep .el-tree-node:focus > .el-tree-node__content {
-      background-color: red !important;
+      background-color: #409eff !important;
     }
     ::v-deep .el-tree-node.is-current > .el-tree-node__content {
-      background-color: red !important;
+      background-color: #409eff !important;
     }
   }
 }

@@ -148,7 +148,7 @@ export default {
             } else {
               params = { ...this.ruleForm, isNode: '1' };
             }
-            const result = await api[this.type === 'add' ? 'saveNode' : 'userUpdate'](params);
+            const result = await api.saveNode(params);
             const { code, message: msg } = result;
             if (code === 200) {
               this.$message.success(msg);

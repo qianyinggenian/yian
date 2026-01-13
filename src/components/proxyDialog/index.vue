@@ -407,7 +407,8 @@ export default {
     top: 0;
     width: 0;
     height: 0;
-    border-bottom: 10px solid #ddd;
+    border-radius: 4px;
+    border-bottom: 10px solid #064f9d;
     border-left: 10px solid transparent;
   }
 

@@ -52,8 +52,8 @@ export default {
         this.formData = {
           code: treeNode.code,
           name: treeNode.name,
-          parentId: treeNode.parentId,
-          parentIds: treeNode.parentIds,
+          parentId: treeNode.id,
+          parentIds: `${treeNode.parentIds},${treeNode.id}`,
           effectiveFlag: '1'
         };
         return;
