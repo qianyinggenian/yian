@@ -59,7 +59,7 @@ export default {
         return;
       }
       const { data, code, message } = await api.edit({ id });
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.formData = data.entity;
       } else {
         this.$message.error(message);
@@ -73,7 +73,7 @@ export default {
               ...this.formData, isNode: '0'
             });
             const { code, message: msg } = result;
-            if (code === 200) {
+            if (code === this.$constants.code.OK) {
               this.$message.success(msg);
               this.handleClose(true);
             } else {

@@ -28,7 +28,7 @@ export default {
   methods: {
     async getTree () {
       const { code, data } = await api.getTree();
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.treeData = data.list || [];
         this.defaultExpandedKeys = this.collectKeys(this.treeData);
         this.$nextTick(() => {
@@ -79,7 +79,7 @@ export default {
         type: 'warning'
       }).then(async () => {
         const { code } = await api.removeNode({ id: treeNode.id });
-        if (code === 200) {
+        if (code === this.$constants.code.OK) {
           await this.getTree();
           this.$message({
             type: 'success',

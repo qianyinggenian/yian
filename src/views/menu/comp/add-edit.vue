@@ -165,7 +165,7 @@ export default {
         };
         api.menuUniqueness(obj).then((result) => {
           const { data } = result;
-          if (result.code === 200) {
+          if (result.code === this.$constants.code.OK) {
             if (data.exist) {
               // eslint-disable-next-line standard/no-callback-literal
               callback();
@@ -189,7 +189,7 @@ export default {
       if (type !== 'add') {
         const result = await api.menuDetail({ id: treeNode.id });
         const { code, data, msg } = result;
-        if (code === 200) {
+        if (code === this.$constants.code.OK) {
           this.ruleForm = data;
         } else {
           this.$message.error(msg);
@@ -227,7 +227,7 @@ export default {
             }
             const result = await api[this.type === 'add' ? 'menuSave' : 'menuUpdate'](params);
             const { code, msg } = result;
-            if (code === 200) {
+            if (code === this.$constants.code.OK) {
               this.$message.success(msg);
               this.$emit('refresh', this.treeNode);
             } else {

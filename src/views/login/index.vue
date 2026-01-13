@@ -185,7 +185,7 @@ export default {
             }
             const result = await api.login(params);
             const { code, data, message: msg } = result;
-            if (code === 200) {
+            if (code === this.$constants.code.OK) {
               setToken(yiAnToken, data.token);
               setRefreshToken(data.refreshToken);
               this.$_store.commit('app/SET_USER_MSG', {

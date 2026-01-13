@@ -22,7 +22,7 @@ export default {
       console.log('userApi', userApi);
       const data = await userApi.getUserInfo({ account });
       console.log('获取到了', data);
-      if (data.code === 200) {
+      if (data.code === this.$constants.code.OK) {
         const result = await permissionApi.permissionInfo({
           indexName: 'id',
           indexValue: data.data.permission.permission || []

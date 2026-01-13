@@ -82,7 +82,7 @@ export default {
     async getInfo () {
       const res = await api.permissionDetail({ id: this.typeId });
       const { code, data } = res;
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.checkList = data.permission || [];
         this.$nextTick(() => {
           this.getTree();
@@ -97,7 +97,7 @@ export default {
     async getTree () {
       const res = await menuApi.menuTree();
       const { code, data, msg } = res;
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.nodes = data.list || [];
         this.checkList.forEach(value => {
           this.nodes = this.nodes.map(item => {
@@ -159,7 +159,7 @@ export default {
           permission: this.permissionList
         };
         const res = await api.permissionSave(params);
-        if (res.code === 200) {
+        if (res.code === this.$constants.code.OK) {
           this.$message.success(res.msg);
         } else {
           this.$message.error(res.msg);

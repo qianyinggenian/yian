@@ -121,7 +121,7 @@ export default {
       this.loading = true;
       const res = await api.userList();
       const { code, data, msg } = res;
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.tableData = data.list || [];
         this.tableData.sort(sortDownDate);
       } else {
@@ -179,7 +179,7 @@ export default {
       }).then(async () => {
         this.loading = true;
         const res = await api.userDelete({ id: row.id });
-        if (res.code === 200) {
+        if (res.code === this.$constants.code.OK) {
           this.$message.success(res.msg);
           this.$nextTick(() => {
             this.getList();
@@ -224,7 +224,7 @@ export default {
       }).then(async () => {
         this.loading = true;
         const res = await api.userBatchDelete({ ids });
-        if (res.code === 200) {
+        if (res.code === this.$constants.code.OK) {
           this.$message.success(res.msg);
           this.$nextTick(() => {
             this.getList();

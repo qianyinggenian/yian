@@ -195,7 +195,8 @@
   }
 
   .btn-prev:disabled, .btn-next:disabled {
-    background-color: rgba(29, 100, 110, 1);
+    //background-color: rgba(29, 100, 110, 1);
+    background-color: #5b9fe5;
   }
 
   .btn-prev:not(:disabled), .btn-next:not(:disabled) {

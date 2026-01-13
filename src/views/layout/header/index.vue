@@ -41,6 +41,7 @@ import dayjs from 'dayjs';
 import { mapState, mapGetters } from 'vuex';
 import drawerView from './components/drawerView.vue';
 import { removeToken } from '@/common/Cookie';
+import api from '@/api/login';
 
 export default {
   name: 'indexView',
@@ -121,15 +122,18 @@ export default {
           confirmButtonText: '确定',
           cancelButtonText: '取消',
           type: 'warning'
-        }).then(() => {
-          sessionStorage.clear();
-          removeToken();
-          this.$_store.commit('navbar/SET_CLOSE_ALL_TABS', {});
+        }).then(async () => {
+          const { code } = await api.logout();
+          if (code === this.$constants.code.OK) {
+            sessionStorage.clear();
+            removeToken();
+            this.$_store.commit('navbar/SET_CLOSE_ALL_TABS', {});
 
-          this.$_store.commit('app/SET_WATER_MARK', '0');
-          this.$nextTick(() => {
-            this.$router.push('/login');
-          });
+            this.$_store.commit('app/SET_WATER_MARK', '0');
+            this.$nextTick(() => {
+              this.$router.push('/login');
+            });
+          }
         }).catch(() => {
           this.$message({
             type: 'info',

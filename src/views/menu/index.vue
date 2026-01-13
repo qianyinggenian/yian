@@ -68,7 +68,7 @@ export default {
     async getTree () {
       const res = await api.menuTree();
       const { code, data, msg } = res;
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.nodes = data.list || [];
       } else {
         this.$message.error(msg);
@@ -148,7 +148,7 @@ export default {
         }).then(async () => {
           const res = await api.menuDelete({ id: treeNode.id });
           console.log(res);
-          if (res.code === 200) {
+          if (res.code === this.$constants.code.OK) {
             this.$nextTick(() => {
               this.getTree();
             });

@@ -113,7 +113,7 @@ export default {
       this.disabled = type === 'show';
       const result = await api[type === 'add' ? 'addNode' : 'editNode']({ id: treeNode.id });
       const { code, data, msg } = result;
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.ruleForm = data.entity || {};
       } else {
         this.$message.error(msg);
@@ -139,9 +139,10 @@ export default {
           if (valid) {
             let params = {};
             if (this.type === 'add') {
+              const parentIds = this.treeNode.parentIds ? `${this.treeNode.parentIds},${this.treeNode.id}` : this.treeNode.id;
               params = {
                 ...this.ruleForm,
-                parentIds: `${this.treeNode.parentIds},${this.treeNode.id}`,
+                parentIds,
                 parentId: this.treeNode.id,
                 isNode: '1'
               };
@@ -150,7 +151,7 @@ export default {
             }
             const result = await api.saveNode(params);
             const { code, message: msg } = result;
-            if (code === 200) {
+            if (code === this.$constants.code.OK) {
               this.$message.success(msg);
               this.handleClose(true);
             } else {

@@ -57,13 +57,13 @@ export default {
     },
     async test () {
       const { code, data } = await userApi.getInfo();
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         console.log('data', data);
       }
     },
     async test2 () {
       const { code, data } = await userApi.getInfo2({ username: 'admin', password: '123456' });
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         console.log('data', data);
       }
     },
@@ -75,7 +75,7 @@ export default {
         sort: 'createDate,asc' // 注意：合并为一个字符串
       };
       const { code, data } = await deptApi.listJson(params);
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         console.log('data', data);
       }
     },
@@ -87,7 +87,7 @@ export default {
         sort: 'createDate,asc' // 注意：合并为一个字符串
       };
       const { code, data } = await loginApi.logout(params);
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         console.log('data', data);
       }
     },
@@ -95,7 +95,7 @@ export default {
     async test5 () {
       const params = {};
       const { code, data } = await dictionaryApi.getTree(params);
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         console.log('data', data);
       }
     }

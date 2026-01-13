@@ -218,7 +218,7 @@ export default {
       }
       const result = await api.userDetail({ id });
       const { code, data, msg } = result;
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.ruleForm = data;
 
         const { confirmPassword, password } = this.ruleForm;
@@ -266,7 +266,7 @@ export default {
             }
             const result = await api[this.type === 'add' ? 'userSave' : 'userUpdate'](params);
             const { code, msg } = result;
-            if (code === 200) {
+            if (code === this.$constants.code.OK) {
               this.$message.success(msg);
               this.$emit('close', true);
             } else {

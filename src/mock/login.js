@@ -14,7 +14,7 @@ Mock.mock('/mock/login2', 'post', (data) => {
   const { password, username } = body;
   let params = {};
   return getDataByIndex(instanceDB, 'userList', 'account', decrypt(username)).then((result) => {
-    if (result.code === 200) {
+    if (result.code === this.$constants.code.OK) {
       if (decrypt(password) === decrypt(result.data.password)) {
         if (result.data.status === '启用') {
           params = {

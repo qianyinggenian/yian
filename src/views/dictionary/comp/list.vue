@@ -85,7 +85,7 @@ export default {
         sort: 'createDate,asc' // 注意：合并为一个字符串
       };
       const { code, data } = await api.listJson(params);
-      if (code === 200) {
+      if (code === this.$constants.code.OK) {
         this.tableData = data.data || [];
       }
     },
@@ -133,7 +133,7 @@ export default {
         type: 'warning'
       }).then(async () => {
         const { code } = await api.remove({ ids: ids.toString() });
-        if (code === 200) {
+        if (code === this.$constants.code.OK) {
           await this.getListJson(this.actionParams);
           this.$message({
             type: 'success',
@@ -154,7 +154,7 @@ export default {
         type: 'warning'
       }).then(async () => {
         const { code } = await api.remove({ ids: row.id });
-        if (code === 200) {
+        if (code === this.$constants.code.OK) {
           await this.getListJson(this.actionParams);
           this.$message({
             type: 'success',

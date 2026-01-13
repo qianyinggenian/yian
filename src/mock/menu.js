@@ -71,7 +71,7 @@ Mock.mock('/mock/menu/tree', 'post', () => {
   return cursorGetData(instanceDB, 'menuList').then((result) => {
     const { code, list, msg } = result;
     let params = {};
-    if (code === 200) {
+    if (code === this.$constants.code.OK) {
       params = {
         code,
         data: {
