@@ -1,4 +1,5 @@
 import Mock from 'mockjs-async';
+import constants from '@/common/constants';
 import {
   getDataByKey,
   addData,
@@ -92,7 +93,7 @@ Mock.mock('/mock/user/list', 'post', () => {
   return cursorGetData(instanceDB, 'userList').then((result) => {
     const { code, list, msg } = result;
     let params = {};
-    if (code === this.$constants.code.OK) {
+    if (code === constants.code.OK) {
       params = {
         code,
         data: {
@@ -119,7 +120,7 @@ Mock.mock('/mock/get/user/info', 'post', (data) => {
   const bodyParams = JSON.parse(data.body);
   // const { indexName, indexValue } = bodyParams;
   return getDataByIndex(instanceDB, 'userList', 'account', bodyParams.account).then((result) => {
-    if (result.code === this.$constants.code.OK) {
+    if (result.code === constants.code.OK) {
       return getDataByIndex(instanceDB, 'permissionList', 'type', result.data.type).then((value) => {
         return {
           code: 200,
