@@ -14,26 +14,16 @@ export default {
       operations: [],
       columns: [
         {
-          prop: 'name',
-          label: '名称',
-          minWidth: '150px'
+          prop: 'roleName',
+          label: '角色名称'
         },
         {
-          prop: 'code',
-          label: '编码值',
-          minWidth: '150px'
+          prop: 'roleCode',
+          label: '角色编码'
         },
         {
-          prop: 'displayName',
+          prop: 'roleDesc',
           label: '显示值'
-        },
-        {
-          prop: 'displayValue',
-          label: '隐藏值'
-        },
-        {
-          prop: 'effectiveFlag',
-          label: '是否有效'
         }
       ],
       tableData: [],
@@ -64,6 +54,7 @@ export default {
   watch: {},
   created () {},
   mounted () {
+    this.getListJson();
   },
   methods: {
 
@@ -118,7 +109,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(async () => {
-        const { code } = await api.remove({ ids: row.id });
+        const { code } = await api.remove({ id: row.id });
         if (code === this.$constants.code.OK) {
           await this.getListJson(this.actionParams);
           this.$message({
@@ -150,6 +141,7 @@ export default {
         :page-num="pageNum"
         operation-width="150px"
         :total="total"
+        :showCheckbox="false"
         :is-show-tool-bar="false"
         @on-edit="onEdit"
         @on-remove="onRemove"
