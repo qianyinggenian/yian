@@ -139,12 +139,12 @@ export default {
   /* 是否固定多选框 */
   isCheckboxFixed: {
     type: Boolean,
-    default: false
+    default: true
   },
   /* 是否固定序号 */
   isIndexFixed: {
     type: Boolean,
-    default: false
+    default: true
   },
   /* 是否超出隐藏浮现 */
   showOverflowTooltip: {
@@ -182,7 +182,7 @@ export default {
     type: Number,
     default: 20
   },
-  currentPage: {
+  pageNum: {
     type: Number,
     default: 1
   },

@@ -38,11 +38,9 @@ export default {
     },
     handleNodeClick (treeNode) {
       this.currentNode = treeNode;
-      if (treeNode.type === '1') {
-        this.$nextTick(() => {
-          this.$refs.listRef.getListJson({ treeNode, page: 0 });
-        });
-      }
+      this.$nextTick(() => {
+        this.$refs.listRef.getListJson({ treeNode, page: 0 });
+      });
     },
     handleAdd (treeNode) {
       this.currentNode = treeNode;

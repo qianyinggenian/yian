@@ -2,9 +2,11 @@
 
 import proxyTable from '@/components/proxyTable/index.vue';
 import api from '@/api/dictionary';
+import tableMixin from '@/common/mixin/tableMixin';
 import AddEdit from './add-edit.vue';
 export default {
   components: { AddEdit, proxyTable },
+  mixins: [tableMixin],
   data () {
     return {
       value: '',
@@ -43,7 +45,6 @@ export default {
           label: '是否有效'
         }
       ],
-      tableData: [],
       tableBtns: [
         {
           label: '编辑',
@@ -74,19 +75,27 @@ export default {
   methods: {
 
     async getListJson (obj) {
-      const { treeNode, page } = obj;
-      this.actionParams = obj;
-      this.treeNode = treeNode;
-      console.log('treeNode', treeNode);
-      const params = {
-        page: page || page === 0 ? page : this.page, // 第1页 → 传 0（Spring 0-based）
-        size: 2,
-        code: treeNode.code,
-        sort: 'createDate,asc' // 注意：合并为一个字符串
-      };
-      const { code, data } = await api.listJson(params);
-      if (code === this.$constants.code.OK) {
-        this.tableData = data.data || [];
+      try {
+        this.loading = true;
+        const { treeNode, pageNum } = obj;
+        this.actionParams = obj;
+        this.treeNode = treeNode;
+        const params = {
+          pageNum: pageNum || pageNum === 0 ? pageNum : this.pageNum, // 第1页 → 传 0（Spring 0-based）
+          pageSize: this.pageSize,
+          code: treeNode.code,
+          sort: 'createDate',
+          direction: 'DESC'
+        };
+        const { code, data } = await api.listJson(params);
+        if (code === this.$constants.code.OK) {
+          this.tableData = data.data || [];
+          this.total = data.total;
+        }
+      } catch (e) {
+        console.log(`error:${e}`);
+      } finally {
+        this.loading = false;
       }
     },
     onEdit (row) {
@@ -115,10 +124,6 @@ export default {
       if (flag) {
         this.getListJson(this.actionParams);
       }
-    },
-    handleSelect (selection) {
-      console.log('selection', selection);
-      this.selections = selection;
     },
 
     handleRemove () {
@@ -173,7 +178,7 @@ export default {
 </script>
 
 <template>
-  <div class="container">
+  <div class="container" v-loading="loading">
     <proxyTable
         ref="proxyTable"
         :table-btns="tableBtns"
@@ -181,16 +186,16 @@ export default {
         table-title="数据字典"
         :columns="columns"
         :operations="operations"
-        :pageSize="50"
+        :page-size="pageSize"
+        :page-num="pageNum"
+        :total="total"
         operation-width="150px"
-        :total="tableData.length"
-        :isCheckboxFixed="true"
-        :is-index-fixed="true"
         :is-show-tool-bar="false"
-        :is-show-default-tool-bar="true"
         @on-edit="onEdit"
         @on-remove="onRemove"
         @select="handleSelect"
+        @size-change="onSizeChange"
+        @current-change="onCurrentChange"
     >
       <template #toolBar>
         <my-button label="新增" type="primary" :disabled="treeNode.type !=='1'" iconClass="新增"  @onClick="handleAdd">

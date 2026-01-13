@@ -2,7 +2,6 @@
   <div class="layout-responsive-auto--column proxy-table-container">
     <div v-if="isShowDefaultToolBar"
          class="default-toolBar"
-         :class="{'default-toolBar-end':operations.length === 0}"
     >
       <div class="operations-box">
         <slot  name="toolBar">
@@ -286,7 +285,7 @@ export default {
       },
       immediate: true
     },
-    currentPage: {
+    pageNum: {
       handler (newVal) {
         if (newVal !== this.currentPageNum) {
           this.currentPageNum = newVal;

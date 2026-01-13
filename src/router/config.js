@@ -42,6 +42,14 @@ export const config = [
         meta: {
           title: '字典管理'
         }
+      },
+      {
+        path: '/role',
+        name: 'role',
+        component: () => import('@/views/role/index.vue'),
+        meta: {
+          title: '角色管理'
+        }
       }
     ]
   },
