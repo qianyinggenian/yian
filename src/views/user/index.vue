@@ -36,7 +36,7 @@
 import api from '@/api/user';
 import addEdit from './add-edit.vue';
 import proxyTable from '@/components/proxyTable/index.vue';
-import { sortDownDate } from '@/utils/util';
+import tableMixin from '@/common/mixin/tableMixin';
 // , sortUpDate
 export default {
   name: 'index',
@@ -44,6 +44,7 @@ export default {
     addEdit,
     proxyTable
   },
+  mixins: [tableMixin],
   data () {
     return {
       loading: false,
@@ -100,7 +101,7 @@ export default {
           label: '创建者'
         },
         {
-          prop: 'creatDate',
+          prop: 'createDate',
           label: '创建时间'
         }
       ]
@@ -119,11 +120,16 @@ export default {
      */
     async getList () {
       this.loading = true;
-      const res = await api.userList();
+      const params = {
+        pageNum: this.pageNum, // 第1页 → 传 0（Spring 0-based）
+        pageSize: this.pageSize,
+        sort: 'createDate',
+        direction: 'DESC'
+      };
+      const res = await api.listJson(params);
       const { code, data, msg } = res;
       if (code === this.$constants.code.OK) {
         this.tableData = data.list || [];
-        this.tableData.sort(sortDownDate);
       } else {
         this.$message.error(msg);
       }
@@ -135,6 +141,7 @@ export default {
      * @date 2023/10/10
      */
     handleAdd () {
+      console.log(444444);
       this.isShowAddEdit = true;
       this.$nextTick(() => {
         this.$refs.addEdit.getInfo({ type: 'add' });

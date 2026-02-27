@@ -207,19 +207,13 @@ export default {
      */
     async getInfo (params) {
       const { type, id } = params;
-      console.log('Random.guid()', Random.guid());
       this.isShowDialog = true;
       this.type = type;
       this.disabled = type === 'show';
-      if (type === 'add') {
-        this.$set(this.ruleForm, 'isAdmin', '0');
-        this.$set(this.ruleForm, 'status', '启用');
-        return false;
-      }
-      const result = await api.userDetail({ id });
+      const result = await api[type]({ id });
       const { code, data, msg } = result;
       if (code === this.$constants.code.OK) {
-        this.ruleForm = data;
+        this.ruleForm = data.entity || {};
 
         const { confirmPassword, password } = this.ruleForm;
         this.ruleForm.password = password ? this.decrypt(password) : password;

@@ -89,7 +89,7 @@ export default {
         };
         const { code, data } = await api.listJson(params);
         if (code === this.$constants.code.OK) {
-          this.tableData = data.data || [];
+          this.tableData = data.list || [];
           this.total = data.total;
         }
       } catch (e) {

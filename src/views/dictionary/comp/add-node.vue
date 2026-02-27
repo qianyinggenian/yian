@@ -85,10 +85,7 @@ export default {
           { required: true, message: '请选择', trigger: 'change' }
         ]
       },
-      typeOptions: [
-        { displayName: '目录', displayValue: '0' },
-        { displayName: '内容', displayValue: '1' }
-      ],
+      typeOptions: [],
       disabled: false,
       isShowDialog: false,
       treeNode: {}
@@ -115,6 +112,7 @@ export default {
       const { code, data, msg } = result;
       if (code === this.$constants.code.OK) {
         this.ruleForm = data.entity || {};
+        this.typeOptions = data.typeList || [];
       } else {
         this.$message.error(msg);
       }

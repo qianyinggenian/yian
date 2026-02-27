@@ -1,80 +1,40 @@
-import request from '@/utils/axios';
+import { postBody, postForm } from '@/common/js/httpMethods';
 
 export default {
   /**
-   * @Description 详情
+   * @Description 新增
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  userDetail: (data) => request({
-    url: '/user/detail',
-    method: 'post',
-    data
-  }),
+  add: (params) => postForm('/sys/user/add', params),
+  /**
+   * @Description 编辑
+   * @author qianyinggenian
+   * @date 2023/9/22
+   */
+  edit: (params) => postForm('/sys/user/edit', params),
+  /**
+   * @Description 查看
+   * @author qianyinggenian
+   * @date 2023/9/22
+   */
+  show: (params) => postForm('/sys/user/show', params),
   /**
    * @Description 列表
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  userList: (data) => request({
-    url: '/user/list',
-    method: 'post',
-    data
-  }),
+  listJson: (params) => postForm('/sys/user/listJson', params),
   /**
    * @Description 新增保存
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  userSave: (data) => {
-    return request({
-      url: '/user/save',
-      method: 'post',
-      data
-    });
-  },
-  /**
-   * @Description 编辑保存
-   * @author qianyinggenian
-   * @date 2023/9/22
-   */
-  userUpdate: (data) => {
-    return request({
-      url: '/user/update',
-      method: 'post',
-      data
-    });
-  },
+  userSave: (params) => postBody('/sys/user/save', params),
   /**
    * @Description 删除
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  userDelete: (data) => {
-    return request({
-      url: '/user/delete',
-      method: 'post',
-      data
-    });
-  },
-  /**
-   * @Description 删除
-   * @author qianyinggenian
-   * @date 2023/9/22
-   */
-  userBatchDelete: (data) => {
-    return request({
-      url: '/user/batch/delete',
-      method: 'post',
-      data
-    });
-  },
-
-  getUserInfo: (data) => {
-    return request({
-      url: '/get/user/info',
-      method: 'post',
-      data
-    });
-  }
+  userDelete: (params) => postBody('/sys/user/remove', params)
 };
