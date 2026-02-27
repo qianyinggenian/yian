@@ -39,7 +39,7 @@ export default {
     handleNodeClick (treeNode) {
       this.currentNode = treeNode;
       this.$nextTick(() => {
-        this.$refs.listRef.getListJson({ treeNode, page: 0 });
+        this.$refs.listRef.getListJson({ treeNode, pageNum: 1 });
       });
     },
     handleAdd (treeNode) {
@@ -91,10 +91,13 @@ export default {
         });
       });
     },
-    handleClose (flag) {
+    handleClose (flag, treeNode) {
       this.isShowAddNode = false;
       if (flag) {
         this.getTree();
+        this.$nextTick(() => {
+          this.$refs.listRef.getListJson({ treeNode, pageNum: 1 });
+        });
       }
     }
   }

@@ -153,7 +153,8 @@ export default {
             const { code, message: msg } = result;
             if (code === this.$constants.code.OK) {
               this.$message.success(msg);
-              this.handleClose(true);
+              this.isShowDialog = false;
+              this.$emit('close', true, params);
             } else {
               this.$message.error(msg);
             }
