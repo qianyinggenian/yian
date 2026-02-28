@@ -16,12 +16,18 @@
           :table-data="tableData"
           :diy-has-check-box="diyHasCheckBox"
           @add="handleAdd"
-          @edit="handleEdit"
-          @show="handleShow"
+          @on-edit="handleEdit"
+          @on-show="handleShow"
           @remove="handleRemove"
-          @delete="handleDelete"
+          @on-delete="handleDelete"
           @select="handleSelect"
       >
+        <template v-slot:type="{row}">
+          <span>{{dic(row.type, typeList)}}</span>
+        </template>
+        <template v-slot:userStatus="{row}">
+          <span>{{dic(row.userStatus, userStatusList)}}</span>
+        </template>
       </proxy-table>
       <add-edit
           ref="addEdit"
@@ -51,6 +57,8 @@ export default {
       isShowAddEdit: false,
       tableData: [],
       selections: [],
+      typeList: [],
+      userStatusList: [],
       tableBtns: [
         {
           label: '查看',
@@ -77,28 +85,32 @@ export default {
       ],
       columns: [
         {
-          prop: 'name',
+          prop: 'username',
           label: '姓名'
         },
         {
-          prop: 'account',
+          prop: 'loginName',
           label: '账号'
         },
         {
           prop: 'type',
-          label: '类型'
+          label: '类型',
+          slot: true,
+          slotColumn: 'type'
         },
         {
           prop: 'email',
           label: '邮箱'
         },
         {
-          prop: 'status',
-          label: '状态'
+          prop: 'userStatus',
+          label: '状态',
+          slot: true,
+          slotColumn: 'userStatus'
         },
         {
-          prop: 'creator',
-          label: '创建者'
+          prop: 'createBy',
+          label: '创建人'
         },
         {
           prop: 'createDate',
@@ -106,6 +118,14 @@ export default {
         }
       ]
     };
+  },
+  computed: {
+    dic () {
+      return (value, list) => {
+        const item = list.find(item => item.displayValue === value);
+        return item ? item.displayName : '';
+      };
+    }
   },
   mounted () {
     this.$nextTick(() => {
@@ -130,6 +150,8 @@ export default {
       const { code, data, msg } = res;
       if (code === this.$constants.code.OK) {
         this.tableData = data.list || [];
+        this.userStatusList = data.userStatusList || [];
+        this.typeList = data.typeList || [];
       } else {
         this.$message.error(msg);
       }

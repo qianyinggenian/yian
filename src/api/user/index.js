@@ -1,4 +1,4 @@
-import { postBody, postForm } from '@/common/js/httpMethods';
+import { get, postBody, postForm } from '@/common/js/httpMethods';
 
 export default {
   /**
@@ -12,13 +12,13 @@ export default {
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  edit: (params) => postForm('/sys/user/edit', params),
+  edit: (params) => get('/sys/user/edit', params),
   /**
    * @Description 查看
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  show: (params) => postForm('/sys/user/show', params),
+  show: (params) => get('/sys/user/show', params),
   /**
    * @Description 列表
    * @author qianyinggenian

@@ -14,20 +14,20 @@
           label-width="auto">
         <el-row type="flex" justify="space-around" :gutter="50">
           <el-col :span="11">
-            <el-form-item label="姓名" prop="name" :title="ruleForm.name">
+            <el-form-item label="姓名" prop="username" :title="ruleForm.username">
               <el-input
                   :disabled="disabled" clearable
                   placeholder="请输入"
-                  v-model="ruleForm.name">
+                  v-model="ruleForm.username">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="11">
-            <el-form-item label="账号" prop="account" :title="ruleForm.account">
+            <el-form-item label="账号" prop="loginName" :title="ruleForm.loginName">
               <el-input
                   :disabled="disabled" clearable
                   placeholder="请输入"
-                  v-model="ruleForm.account">
+                  v-model="ruleForm.loginName">
               </el-input>
             </el-form-item>
           </el-col>
@@ -59,11 +59,11 @@
         </el-row>
         <el-row type="flex" justify="space-around" :gutter="50">
           <el-col :span="11">
-            <el-form-item label="状态" prop="status">
+            <el-form-item label="状态" prop="userStatus">
               <proxySelect
                   :disabled="disabled"
-                  v-model="ruleForm.status"
-                  :options="accountStatusOptions"
+                  v-model="ruleForm.userStatus"
+                  :options="userStatusList"
                   clearable>
               </proxySelect>
             </el-form-item>
@@ -118,7 +118,6 @@ import JSEncrypt from 'jsencrypt/bin/jsencrypt';
 import { PUBLICKEY, PRIVATEKEY } from '@/RSA';
 import proxyDialog from '@/components/proxyDialog';
 import proxySelect from '@/components/proxySelect/index.vue';
-import { yesOrNo, typeOptions, accountStatusOptions } from '@/common/data/dictionaryData';
 
 const Random = Mock.Random;
 export default {
@@ -136,10 +135,10 @@ export default {
         isAdmin: ''
       },
       rules: {
-        name: [
+        loginName: [
           { required: true, message: '请输入', trigger: 'blur' }
         ],
-        account: [
+        username: [
           { required: true, message: '请输入', trigger: 'blur' }
         ],
         password: [
@@ -148,7 +147,7 @@ export default {
         confirmPassword: [
           { required: true, message: '请输入', trigger: 'blur' }
         ],
-        status: [
+        userStatus: [
           { required: true, message: '请选择', trigger: 'change' }
         ],
         isAdmin: [
@@ -156,15 +155,15 @@ export default {
         ],
         type: [
           { required: true, message: '请选择', trigger: 'change' }
-        ],
-        email: [
-          { required: true, message: '请输入邮箱地址', trigger: 'blur' },
-          { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }
         ]
+        // email: [
+        //   { required: true, message: '请输入邮箱地址', trigger: 'blur' },
+        //   { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }
+        // ]
       },
-      typeOptions: typeOptions,
-      accountStatusOptions: accountStatusOptions,
-      yesOrNo: yesOrNo,
+      typeOptions: [],
+      userStatusList: [],
+      yesOrNo: [],
       disabled: false,
       isShowDialog: false
     };
@@ -173,10 +172,12 @@ export default {
   watch: {},
   computed: {
     ...mapGetters([
-      'personalMsg'
+      'personalMsg',
+      'publicKey'
     ])
   },
   mounted () {
+    console.log('publicKey', this.publicKey);
   },
   methods: {
 
@@ -187,7 +188,8 @@ export default {
      */
     encrypt (txt) {
       const encryptor = new JSEncrypt();
-      encryptor.setPublicKey(this.encryptionKey); // 设置公钥
+      const publicKey = sessionStorage.getItem('publicKey');
+      encryptor.setPublicKey(publicKey); // 设置公钥
       return encryptor.encrypt(txt); // 对需要加密的数据进行加密
     },
     /**
@@ -214,10 +216,9 @@ export default {
       const { code, data, msg } = result;
       if (code === this.$constants.code.OK) {
         this.ruleForm = data.entity || {};
-
-        const { confirmPassword, password } = this.ruleForm;
-        this.ruleForm.password = password ? this.decrypt(password) : password;
-        this.ruleForm.confirmPassword = confirmPassword ? this.decrypt(confirmPassword) : confirmPassword;
+        this.typeOptions = data.typeList || [];
+        this.userStatusList = data.userStatusList || [];
+        this.yesOrNo = data.isAdminList || [];
       } else {
         this.$message.error(msg);
       }

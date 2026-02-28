@@ -18,7 +18,8 @@ export default {
     // logo url
     logoUrl: require('@/assets/小猫6.png'),
     // 头像url
-    avatarUrl: require('@/assets/45.jpg')
+    avatarUrl: require('@/assets/45.jpg'),
+    publicKey: sessionStorage.getItem('publicKey') || ''
   },
   mutations: {
     SET_COLLAPSE: (state, value) => {
@@ -45,6 +46,10 @@ export default {
     },
     SET_LOGOUT: (state, value) => {
       state.isLogout = value;
+    },
+    SET_PUBLIC_KEY: (state, value) => {
+      state.publicKey = value;
+      sessionStorage.setItem('publicKey', value);
     }
   },
   actions: {},

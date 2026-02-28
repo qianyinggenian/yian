@@ -18,6 +18,7 @@
                     maxlength="20"
                     name="username"
                     autocomplete="on"
+                    clearable
                     placeholder="输入用户名"
                     v-model="formData.username"
                 />
@@ -36,6 +37,7 @@
                       autocomplete="new-password"
                       key="password"
                       type="password"
+                      clearable
                       placeholder="输入密码"
                       v-model="formData.password"
                       @blur="capsTooltip = false"
@@ -124,6 +126,8 @@ export default {
     getPublicKey () {
       api.getPublicKey().then(res => {
         this.publicKey = res.data.publicKey;
+        console.log('publicKey', this.publicKey);
+        this.$_store.commit('app/SET_PUBLIC_KEY', this.publicKey);
       });
     },
     initParticlesJS () {
@@ -172,7 +176,7 @@ export default {
         this.$refs.ruleForm.validate(async (valid) => {
           if (valid) {
             const params = {
-              username: this.encrypt(this.formData.username),
+              loginName: this.encrypt(this.formData.username),
               password: this.encrypt(this.formData.password)
             };
             localStorage.setItem('checked', this.checked);

@@ -35,11 +35,11 @@ export default {
     },
     keyValue: {
       type: String,
-      default: 'value'
+      default: 'displayValue'
     },
     keyLabel: {
       type: String,
-      default: 'label'
+      default: 'displayName'
     },
     options: {
       type: Array,

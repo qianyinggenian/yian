@@ -89,6 +89,7 @@
         @select="handleSelect"
         @select-all="handleSelectAllFn"
         @row-click="handleRowClick"
+        @cell-dblclick="cellDblclick"
     >
       <!-- 是否显示多选框-->
       <el-table-column
@@ -217,6 +218,7 @@
 <script>
 import tableColumn from './table-column/index.vue';
 import props from './props';
+import { copyText } from '@/utils/util';
 
 export default {
   name: 'index',
@@ -393,6 +395,13 @@ export default {
         event: event
       };
       this.$emit('rowClick', params);
+    },
+    cellDblclick (row, column, cell, event) {
+      const value = cell.innerText;
+      if (value) {
+        copyText(value);
+      }
+      this.$emit('cell-dblclick', row, column, cell, event);
     },
     /**
      * @Description 点击操作列按钮触发

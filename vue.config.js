@@ -82,7 +82,7 @@ module.exports = {
         pathRewrite: { '^/luoxiaxiaoshuo': '' }
       },
       '/api': { // 后台api接口代理
-        target: 'http://127.0.0.1:8080',
+        target: 'http://127.0.0.1:8081',
         ws: false,
         changeOrigin: true,
         pathRewrite: {
