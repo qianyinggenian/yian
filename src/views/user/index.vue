@@ -21,6 +21,8 @@
           @remove="handleRemove"
           @on-delete="handleDelete"
           @select="handleSelect"
+          @size-change="onSizeChange"
+          @current-change="onCurrentChange"
       >
         <template v-slot:type="{row}">
           <span>{{dic(row.type, typeList)}}</span>
@@ -129,7 +131,7 @@ export default {
   },
   mounted () {
     this.$nextTick(() => {
-      this.getList();
+      this.getListJson();
     });
   },
   methods: {
@@ -138,7 +140,7 @@ export default {
      * @author qianyinggenian
      * @date 2023/10/10
      */
-    async getList () {
+    async getListJson () {
       this.loading = true;
       const params = {
         pageNum: this.pageNum, // 第1页 → 传 0（Spring 0-based）
@@ -147,13 +149,13 @@ export default {
         direction: 'DESC'
       };
       const res = await api.listJson(params);
-      const { code, data, msg } = res;
+      const { code, data, message } = res;
       if (code === this.$constants.code.OK) {
         this.tableData = data.list || [];
         this.userStatusList = data.userStatusList || [];
         this.typeList = data.typeList || [];
       } else {
-        this.$message.error(msg);
+        this.$message.error(message);
       }
       this.loading = false;
     },
@@ -163,7 +165,6 @@ export default {
      * @date 2023/10/10
      */
     handleAdd () {
-      console.log(444444);
       this.isShowAddEdit = true;
       this.$nextTick(() => {
         this.$refs.addEdit.getInfo({ type: 'add' });
@@ -207,14 +208,15 @@ export default {
         type: 'warning'
       }).then(async () => {
         this.loading = true;
-        const res = await api.userDelete({ id: row.id });
-        if (res.code === this.$constants.code.OK) {
-          this.$message.success(res.msg);
+        const res = await api.remove({ ids: row.id });
+        const { code, message } = res;
+        if (code === this.$constants.code.OK) {
+          this.$message.success(message);
           this.$nextTick(() => {
-            this.getList();
+            this.getListJson();
           });
         } else {
-          this.$message.error(res.msg);
+          this.$message.error(message);
         }
         this.loading = false;
       }).catch(() => {
@@ -241,7 +243,12 @@ export default {
      * @date 2023/10/11 011
      */
     handleRemove () {
-      const ids = this.selections.map(value => value.id);
+      const index = this.selections.findIndex(item => item.isAdmin === '1');
+      if (index !== -1) {
+        this.$message.error('包含不可删除数据！');
+        return false;
+      }
+      const ids = this.selections.map(value => value.id).toString();
       if (ids.length === 0) {
         this.$message.error('请选择数据！');
         return false;
@@ -252,14 +259,15 @@ export default {
         type: 'warning'
       }).then(async () => {
         this.loading = true;
-        const res = await api.userBatchDelete({ ids });
-        if (res.code === this.$constants.code.OK) {
-          this.$message.success(res.msg);
+        const res = await api.remove({ ids });
+        const { code, message } = res;
+        if (code === this.$constants.code.OK) {
+          this.$message.success(message);
           this.$nextTick(() => {
-            this.getList();
+            this.getListJson();
           });
         } else {
-          this.$message.error(res.msg);
+          this.$message.error(message);
         }
         this.loading = false;
       }).catch(() => {
@@ -277,7 +285,7 @@ export default {
     closeFn (flag) {
       this.isShowAddEdit = false;
       if (flag) {
-        this.getList();
+        this.getListJson();
       }
     }
   }

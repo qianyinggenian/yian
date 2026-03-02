@@ -36,5 +36,5 @@ export default {
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  userDelete: (params) => postBody('/sys/user/remove', params)
+  remove: (params) => postForm('/sys/user/remove', params)
 };
