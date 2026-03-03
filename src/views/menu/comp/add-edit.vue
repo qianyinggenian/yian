@@ -10,19 +10,12 @@
       <el-row type="flex" justify="space-between">
         <el-col :span="12">
           <el-form-item label="类型" prop="type">
-            <el-select
+            <proxySelect
                 :disabled="disabled"
-                clearable
                 v-model="ruleForm.type"
-                placeholder="请选择"
-                @change="handleChangeType">
-              <el-option
-                  v-for="item in options"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value">
-              </el-option>
-            </el-select>
+                :options="typeList"
+                clearable>
+            </proxySelect>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -45,13 +38,30 @@
       </el-row>
       <el-row type="flex" justify="space-between">
         <el-col :span="12">
-          <el-form-item label="路由" prop="path" :rules="ruleForm.type === 'menu'? rules.path: []">
-            <el-input :disabled="disabled" clearable placeholder="请输入" v-model="ruleForm.path"></el-input>
+          <el-form-item label="路由" prop="router" :rules="ruleForm.type === '2'? rules.router: []">
+            <el-input :disabled="disabled" clearable placeholder="请输入" v-model="ruleForm.router"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="组件路径" prop="comp">
-            <el-input :disabled="disabled" clearable placeholder="请输入" v-model="ruleForm.comp"></el-input>
+          <el-form-item label="组件路径" prop="component">
+            <el-input :disabled="disabled" clearable placeholder="请输入" v-model="ruleForm.component"></el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row type="flex" justify="space-between">
+        <el-col :span="12">
+          <el-form-item label="外链" prop="externalLink" :rules="[]">
+            <el-input :disabled="disabled" clearable placeholder="请输入" v-model="ruleForm.externalLink"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="是否有效" prop="effectiveFlag">
+            <proxySelect
+                :disabled="disabled"
+                v-model="ruleForm.effectiveFlag"
+                :options="effectiveFlagList"
+                clearable>
+            </proxySelect>
           </el-form-item>
         </el-col>
       </el-row>
@@ -62,6 +72,9 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
+          <el-form-item label="备注" prop="memo">
+            <el-input :disabled="disabled" clearable placeholder="请输入" v-model="ruleForm.memo"></el-input>
+          </el-form-item>
         </el-col>
       </el-row>
     </el-form>
@@ -72,15 +85,14 @@
 </template>
 
 <script>
-import Mock from 'mockjs';
 import api from '@/api/menu';
+import proxySelect from '@/components/proxySelect/index.vue';
 
-const Random = Mock.Random;
 // import { instanceDB, getDataByKey } from '@/indexedDB';
 
 export default {
   name: 'add-edit',
-  components: {},
+  components: { proxySelect },
   data () {
     return {
       ruleForm: {
@@ -97,17 +109,19 @@ export default {
         name: [
           { required: true, message: '请输入', trigger: 'blur' }
         ],
-        path: [
+        router: [
           { required: true, message: '请输入', trigger: 'blur' }
         ],
-        permission: [
-          { required: true, message: '请输入', trigger: 'blur' }
-        ],
+        // permission: [
+        //   { required: true, message: '请输入', trigger: 'blur' }
+        // ],
         type: [
           { required: true, message: '请选择', trigger: 'change' }
         ]
       },
       treeNode: {},
+      typeList: [],
+      effectiveFlagList: [],
       options: [
         {
           value: 'btn',
@@ -158,15 +172,14 @@ export default {
       } else {
         // 新增的情况下value中的id为undefind
         const obj = {
-          key: 'code',
-          value: this.ruleForm.code,
-          type: this.type,
+          code: this.ruleForm.code,
+          type: this.ruleForm.type,
           id: this.ruleForm.id
         };
         api.menuUniqueness(obj).then((result) => {
-          const { data } = result;
-          if (result.code === this.$constants.code.OK) {
-            if (data.exist) {
+          const { data, code } = result;
+          if (code === this.$constants.code.OK) {
+            if (data.flag) {
               // eslint-disable-next-line standard/no-callback-literal
               callback();
             } else {
@@ -186,18 +199,18 @@ export default {
       this.treeNode = treeNode;
       this.disabled = disabled;
       this.type = type;
-      if (type !== 'add') {
-        const result = await api.menuDetail({ id: treeNode.id });
-        const { code, data, msg } = result;
-        if (code === this.$constants.code.OK) {
-          this.ruleForm = data;
-        } else {
-          this.$message.error(msg);
-        }
-      } else {
+      const result = await api['menu' + type]({ id: treeNode.id });
+      const { code, data, message } = result;
+      if (code === this.$constants.code.OK) {
+        const { entity, typeList = [], effectiveFlagList = [] } = data || {};
+        this.ruleForm = entity;
+        this.typeList = typeList || [];
+        this.effectiveFlagList = effectiveFlagList || [];
         this.$nextTick(() => {
-          this.$refs.ruleForm.resetFields();
+          this.$refs.ruleForm.clearValidate();
         });
+      } else {
+        this.$message.error(message);
       }
     },
     /**
@@ -210,28 +223,26 @@ export default {
         this.$refs.ruleForm.validate(async (valid) => {
           if (valid) {
             let params = {};
-            if (this.type === 'add') {
+            if (this.type === 'Add') {
               params = {
                 ...this.ruleForm,
-                id: Random.guid(),
                 parentId: this.treeNode.id,
                 parentIds: this.treeNode.parentIds
               };
             } else {
               params = {
                 ...this.ruleForm,
-                id: this.treeNode.id,
                 parentId: this.treeNode.parentId,
                 parentIds: this.treeNode.parentIds
               };
             }
-            const result = await api[this.type === 'add' ? 'menuSave' : 'menuUpdate'](params);
-            const { code, msg } = result;
+            const result = await api.menuSave(params);
+            const { code, message } = result;
             if (code === this.$constants.code.OK) {
-              this.$message.success(msg);
+              this.$message.success(message);
               this.$emit('refresh', this.treeNode);
             } else {
-              this.$message.error(msg);
+              this.$message.error(message);
             }
           }
         });

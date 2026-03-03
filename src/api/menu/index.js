@@ -1,4 +1,4 @@
-import request from '@/utils/axios';
+import { get, postBody, postForm } from '@/common/js/httpMethods';
 
 export default {
   /**
@@ -6,69 +6,53 @@ export default {
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  menuDetail: (data) => request({
-    url: '/menu/detail',
-    method: 'post',
-    data
-  }),
+  menuDetail: (params) => postForm('/sys/menu/getTree', params),
+  /**
+   * @Description 详情
+   * @author qianyinggenian
+   * @date 2023/9/22
+   */
+  menuShow: (params) => get('/sys/menu/show', params),
+  /**
+   * @Description 新增
+   * @author qianyinggenian
+   * @date 2023/9/22
+   */
+  menuAdd: (params) => get('/sys/menu/add', params),
+  /**
+   * @Description 编辑
+   * @author qianyinggenian
+   * @date 2023/9/22
+   */
+  menuEdit: (params) => get('/sys/menu/edit', params),
   /**
    * @Description 新增保存
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  menuSave: (data) => {
-    return request({
-      url: '/menu/save',
-      method: 'post',
-      data
-    });
-  },
+  menuSave: (params) => postBody('/sys/menu/save', params),
   /**
    * @Description 编辑保存
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  menuUpdate: (data) => {
-    return request({
-      url: '/menu/update',
-      method: 'post',
-      data
-    });
-  },
+  menuUpdate: (params) => postForm('/sys/menu/getTree', params),
   /**
    * @Description 获取导航树信息
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  menuTree: (data) => {
-    return request({
-      url: '/menu/tree',
-      method: 'post',
-      data
-    });
-  },
+  menuTree: (params) => postForm('/sys/menu/getTree', params),
   /**
    * @Description 删除
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  menuDelete: (data) => {
-    return request({
-      url: '/menu/delete',
-      method: 'post',
-      data
-    });
-  },
+  menuDelete: (params) => postForm('/sys/menu/getTree', params),
   /**
    * @Description 唯一性校验
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  menuUniqueness: (data) => {
-    return request({
-      url: '/menu/uniqueness',
-      method: 'post',
-      data
-    });
-  }
+  menuUniqueness: (params) => postForm('/sys/menu/uniqueness', params)
 };

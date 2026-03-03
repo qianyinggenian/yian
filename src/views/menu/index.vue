@@ -36,7 +36,7 @@ export default {
       setting: {
         data: {
           key: {
-            name: 'name'
+            name: 'text'
           }
         },
         check: {
@@ -86,7 +86,7 @@ export default {
     handleClick (treeNode) {
       if (treeNode) {
         this.$nextTick(() => {
-          const params = { treeNode, disabled: true, type: 'show' };
+          const params = { treeNode, disabled: true, type: 'Show' };
           this.$refs.addEdit.getInfo(params);
         });
       }
@@ -107,7 +107,7 @@ export default {
      * @date 2023/9/22
      */
     addFn (event) {
-      this.addEditFn(event, 'add');
+      this.addEditFn(event, 'Add');
     },
     /**
      * @Description 编辑
@@ -115,7 +115,7 @@ export default {
      * @date 2023/9/25
      */
     editFn (event) {
-      this.addEditFn(event, 'edit');
+      this.addEditFn(event, 'Edit');
     },
     addEditFn (event, type) {
       event.stopPropagation();
