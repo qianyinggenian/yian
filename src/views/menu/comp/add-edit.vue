@@ -227,7 +227,7 @@ export default {
               params = {
                 ...this.ruleForm,
                 parentId: this.treeNode.id,
-                parentIds: this.treeNode.parentIds
+                parentIds: this.treeNode.parentIds ? `${this.treeNode.parentIds},${this.treeNode.id}` : this.treeNode.id
               };
             } else {
               params = {
