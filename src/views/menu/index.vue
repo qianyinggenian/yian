@@ -6,6 +6,7 @@
           :setting="setting"
           :set-operate-privilege="setOperatePrivilege"
           :is-set-operate-privilege="true"
+          :expandLevel="0"
           @treeObj="getTreeObj"
           @click="handleClick"
           ref="ztree"
@@ -65,11 +66,15 @@ export default {
      * @author qianyinggenian
      * @date 2023/9/25
      */
-    async getTree () {
+    async getTree (node) {
       const res = await api.menuTree();
       const { code, data, msg } = res;
       if (code === this.$constants.code.OK) {
         this.nodes = data.list || [];
+        if (node && node.id) {
+          console.log('zTreeObj', this.zTreeObj);
+          this.zTreeObj.selectNode(node);
+        }
       } else {
         this.$message.error(msg);
       }
@@ -98,7 +103,7 @@ export default {
      */
     refreshTree (treeNode) {
       this.$nextTick(() => {
-        this.getTree();
+        this.getTree(treeNode);
       });
     },
     /**
