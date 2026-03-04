@@ -87,6 +87,10 @@ export default {
     expandAll: {
       type: Boolean,
       default: false
+    },
+    currentId: {
+      type: String,
+      default: ''
     }
   },
   watch: {
@@ -121,11 +125,16 @@ export default {
           this.setOperatePrivilege(this.zTreeObj);
         }
       }
-      // 是否默认选中第一个节点
-      if (this.isSelectFirstNode) {
-        const nodes = this.zTreeObj.getNodes();
-        this.zTreeObj.selectNode(nodes[0]);
-        this.$emit('click', nodes[0]);
+      if (this.currentId) {
+        const node = this.zTreeObj.getNodeByParam('id', this.currentId, null);
+        this.zTreeObj.selectNode(node);
+      } else {
+        // 是否默认选中第一个节点
+        if (this.isSelectFirstNode) {
+          const nodes = this.zTreeObj.getNodes();
+          this.zTreeObj.selectNode(nodes[0]);
+          this.$emit('click', nodes[0]);
+        }
       }
       if (this.expandAll) {
         // 展开全部

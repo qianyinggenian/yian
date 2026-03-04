@@ -7,6 +7,7 @@
           :set-operate-privilege="setOperatePrivilege"
           :is-set-operate-privilege="true"
           :expandLevel="0"
+          :current-id="treeNode.id"
           @treeObj="getTreeObj"
           @click="handleClick"
           ref="ztree"
@@ -102,6 +103,7 @@ export default {
      * @date 2023/9/25
      */
     refreshTree (treeNode) {
+      this.treeNode = treeNode;
       this.$nextTick(() => {
         this.getTree(treeNode);
       });
@@ -125,6 +127,7 @@ export default {
     addEditFn (event, type) {
       event.stopPropagation();
       const treeNode = this.treeTool.getSelectNode(event);
+      this.treeNode = treeNode;
       this.zTreeObj.selectNode(treeNode);
       this.$nextTick(() => {
         const params = {
