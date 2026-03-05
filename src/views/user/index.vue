@@ -24,8 +24,8 @@
           @size-change="onSizeChange"
           @current-change="onCurrentChange"
       >
-        <template v-slot:type="{row}">
-          <span>{{dic(row.type, typeList)}}</span>
+        <template v-slot:roles="{row}">
+          <span>{{roleDic(row.roles, roleList)}}</span>
         </template>
         <template v-slot:userStatus="{row}">
           <span>{{dic(row.userStatus, userStatusList)}}</span>
@@ -45,6 +45,7 @@ import api from '@/api/user';
 import addEdit from './add-edit.vue';
 import proxyTable from '@/components/proxyTable/index.vue';
 import tableMixin from '@/common/mixin/tableMixin';
+import { getMatchedNames } from '@/utils/util';
 // , sortUpDate
 export default {
   name: 'index',
@@ -59,7 +60,7 @@ export default {
       isShowAddEdit: false,
       tableData: [],
       selections: [],
-      typeList: [],
+      roleList: [],
       userStatusList: [],
       tableBtns: [
         {
@@ -95,10 +96,10 @@ export default {
           label: '账号'
         },
         {
-          prop: 'type',
-          label: '类型',
+          prop: 'roles',
+          label: '角色',
           slot: true,
-          slotColumn: 'type'
+          slotColumn: 'roles'
         },
         {
           prop: 'email',
@@ -127,6 +128,11 @@ export default {
         const item = list.find(item => item.displayValue === value);
         return item ? item.displayName : '';
       };
+    },
+    roleDic () {
+      return (value, list) => {
+        return getMatchedNames(value, list, 'roleName', 'roleCode').nameString;
+      };
     }
   },
   mounted () {
@@ -153,7 +159,7 @@ export default {
       if (code === this.$constants.code.OK) {
         this.tableData = data.list || [];
         this.userStatusList = data.userStatusList || [];
-        this.typeList = data.typeList || [];
+        this.roleList = data.roleList || [];
       } else {
         this.$message.error(message);
       }

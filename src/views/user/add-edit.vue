@@ -80,24 +80,19 @@
         </el-row>
         <el-row type="flex" justify="space-around" :gutter="50">
           <el-col :span="11">
-            <el-form-item label="是否超管" prop="isAdmin">
+            <el-form-item label="角色" prop="roles">
               <proxySelect
+                  multiple
                   :disabled="disabled"
-                  v-model="ruleForm.isAdmin"
-                  :options="yesOrNo"
+                  key-value="roleCode"
+                  key-label="roleName"
+                  v-model="ruleForm.roles"
+                  :options="roleList"
                   clearable>
               </proxySelect>
             </el-form-item>
           </el-col>
           <el-col :span="11">
-            <el-form-item label="类型" prop="type">
-              <proxySelect
-                  :disabled="disabled"
-                  v-model="ruleForm.type"
-                  :options="typeOptions"
-                  clearable>
-              </proxySelect>
-            </el-form-item>
           </el-col>
         </el-row>
       </el-form>
@@ -109,17 +104,13 @@
 </template>
 
 <script>
-
-import dayjs from 'dayjs';
-import Mock from 'mockjs';
 import api from '@/api/user';
 import { mapGetters } from 'vuex';
 import JSEncrypt from 'jsencrypt/bin/jsencrypt';
-import { PUBLICKEY, PRIVATEKEY } from '@/RSA';
+import { PUBLICKEY } from '@/RSA';
 import proxyDialog from '@/components/proxyDialog';
 import proxySelect from '@/components/proxySelect/index.vue';
 
-const Random = Mock.Random;
 export default {
   name: 'add-edit',
   components: {
@@ -129,7 +120,6 @@ export default {
   data () {
     return {
       encryptionKey: PUBLICKEY,
-      decryptKey: PRIVATEKEY,
       type: 'add',
       ruleForm: {
         isAdmin: ''
@@ -155,6 +145,9 @@ export default {
         ],
         type: [
           { required: true, message: '请选择', trigger: 'change' }
+        ],
+        roles: [
+          { required: true, message: '请选择', trigger: 'change' }
         ]
         // email: [
         //   { required: true, message: '请输入邮箱地址', trigger: 'blur' },
@@ -163,7 +156,7 @@ export default {
       },
       typeOptions: [],
       userStatusList: [],
-      yesOrNo: [],
+      roleList: [],
       disabled: false,
       isShowDialog: false
     };
@@ -177,7 +170,6 @@ export default {
     ])
   },
   mounted () {
-    console.log('publicKey', this.publicKey);
   },
   methods: {
 
@@ -188,19 +180,8 @@ export default {
      */
     encrypt (txt) {
       const encryptor = new JSEncrypt();
-      const publicKey = sessionStorage.getItem('publicKey');
-      encryptor.setPublicKey(publicKey); // 设置公钥
+      encryptor.setPublicKey(this.encryptionKey); // 设置公钥
       return encryptor.encrypt(txt); // 对需要加密的数据进行加密
-    },
-    /**
-     * @Description 解密
-     * @author qianyinggenian
-     * @date 2022/1/4
-     */
-    decrypt (txt) {
-      const decryptor = new JSEncrypt(); // 新建JSEncrypt对象
-      decryptor.setPrivateKey(this.decryptKey); // 设置私钥
-      return decryptor.decrypt(txt); // 对需要解密的数据景行解密
     },
     /**
      * @Description 获取信息
@@ -218,7 +199,10 @@ export default {
         this.ruleForm = data.entity || {};
         this.typeOptions = data.typeList || [];
         this.userStatusList = data.userStatusList || [];
-        this.yesOrNo = data.isAdminList || [];
+        this.roleList = data.roleList || [];
+        if (this.ruleForm.roles) {
+          this.ruleForm.roles = this.ruleForm.roles.split(',');
+        }
       } else {
         this.$message.error(msg);
       }
@@ -242,30 +226,20 @@ export default {
         this.$refs.ruleForm.validate(async (valid) => {
           if (valid) {
             let params = {};
-            const { confirmPassword, password } = this.ruleForm;
-            if (this.type === 'add') {
-              params = {
-                ...this.ruleForm,
-                id: Random.guid(),
-                creatDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-                creator: this.personalMsg.username,
-                password: this.encrypt(password),
-                confirmPassword: this.encrypt(confirmPassword)
-              };
-            } else {
-              params = {
-                ...this.ruleForm,
-                password: this.encrypt(password),
-                confirmPassword: this.encrypt(confirmPassword)
-              };
-            }
-            const result = await api[this.type === 'add' ? 'userSave' : 'userUpdate'](params);
-            const { code, msg } = result;
+            const { confirmPassword, password, roles } = this.ruleForm;
+            params = {
+              ...this.ruleForm,
+              roles: roles ? roles.join(',') : '',
+              password: this.encrypt(password),
+              confirmPassword: this.encrypt(confirmPassword)
+            };
+            const result = await api.userSave(params);
+            const { code, message } = result;
             if (code === this.$constants.code.OK) {
-              this.$message.success(msg);
+              this.$message.success(message);
               this.$emit('close', true);
             } else {
-              this.$message.error(msg);
+              this.$message.error(message);
             }
           }
         });

@@ -68,7 +68,7 @@
 <script>
 import JSEncrypt from 'jsencrypt/bin/jsencrypt';
 import api from '@/api/login';
-import { encryptionKey, decryptKey } from '@/RSA';
+import { encryptionKey, decryptKey, PUBLICKEY } from '@/RSA';
 import { setRefreshToken, setToken, yiAnToken } from '@/common/Cookie';
 import 'particles.js';
 import particlesConfig from './Json/particles.json';
@@ -80,7 +80,7 @@ export default {
   data () {
     // 密钥对生成 http://web.chacuo.net/netrsakeypair
     return {
-      publicKey: '',
+      publicKey: PUBLICKEY,
       encryptionKey: encryptionKey,
       decryptKey: decryptKey,
       formData: {
@@ -120,16 +120,8 @@ export default {
     // this.$nextTick(() => {
     //   this.initUserData();
     // });
-    this.getPublicKey();
   },
   methods: {
-    getPublicKey () {
-      api.getPublicKey().then(res => {
-        this.publicKey = res.data.publicKey;
-        console.log('publicKey', this.publicKey);
-        this.$_store.commit('app/SET_PUBLIC_KEY', this.publicKey);
-      });
-    },
     initParticlesJS () {
       this.$nextTick(() => {
         // eslint-disable-next-line no-undef

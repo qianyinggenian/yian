@@ -25,12 +25,12 @@ export default {
         {
           prop: 'name',
           label: '名称',
-          minWidth: '150px'
+          width: '200px'
         },
         {
           prop: 'code',
           label: '编码值',
-          minWidth: '150px'
+          width: '150px'
         },
         {
           prop: 'displayName',
@@ -42,7 +42,8 @@ export default {
         },
         {
           prop: 'effectiveFlag',
-          label: '是否有效'
+          label: '是否有效',
+          width: '120px'
         }
       ],
       tableBtns: [

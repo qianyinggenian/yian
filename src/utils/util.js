@@ -353,3 +353,27 @@ export function debounce (method, delay) {
     }, delay);
   };
 }
+export function getMatchedNames (str, arr, label = 'displayName', value = 'displayValue') {
+  if (!str) {
+    return {
+      nameArray: [],
+      nameString: ''
+    };
+  }
+  // 1. 将字符串按逗号分割成数组（处理空字符串/多余空格等边界情况）
+  const valueList = str.split(',').map(item => item.trim()).filter(item => item);
+
+  // 2. 遍历codeList，匹配对应的roleName
+  const matchedNames = valueList.map(key => {
+    // 查找数组中roleCode匹配的项
+    const matchedItem = arr.find(item => item[value] === key);
+    // 匹配到则返回roleName，否则返回空字符串或自定义提示
+    return matchedItem ? matchedItem[label] : '';
+  });
+
+  // 3. 返回匹配结果（可根据需求选择返回数组或拼接成字符串）
+  return {
+    nameArray: matchedNames, // 数组形式：['哈哈', 'sdf', '测试']
+    nameString: matchedNames.join(',') // 字符串形式：'哈哈,sdf,测试'
+  };
+}
