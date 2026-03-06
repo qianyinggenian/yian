@@ -154,15 +154,15 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         }).then(async () => {
-          const res = await api.menuDelete({ id: treeNode.id });
+          const res = await api.menuRemove({ id: treeNode.id });
           console.log(res);
           if (res.code === this.$constants.code.OK) {
             this.$nextTick(() => {
               this.getTree();
             });
-            this.$message.success(res.msg);
+            this.$message.success(res.message);
           } else {
-            this.$message.error(res.msg);
+            this.$message.error(res.message);
           }
         }).catch(() => {
           this.$message({

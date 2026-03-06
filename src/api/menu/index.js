@@ -32,12 +32,6 @@ export default {
    */
   menuSave: (params) => postBody('/sys/menu/save', params),
   /**
-   * @Description 编辑保存
-   * @author qianyinggenian
-   * @date 2023/9/22
-   */
-  menuUpdate: (params) => postForm('/sys/menu/getTree', params),
-  /**
    * @Description 获取导航树信息
    * @author qianyinggenian
    * @date 2023/9/22
@@ -48,11 +42,17 @@ export default {
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  menuDelete: (params) => postForm('/sys/menu/getTree', params),
+  menuRemove: (params) => postForm('/sys/menu/remove', params),
   /**
    * @Description 唯一性校验
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  menuUniqueness: (params) => postForm('/sys/menu/uniqueness', params)
+  menuUniqueness: (params) => postForm('/sys/menu/uniqueness', params),
+  /**
+   * @Description 获取当前用户导航信息
+   * @author wangkangzhang
+   * @date 2026/3/6
+   */
+  menuList: (params) => postForm('/sys/menu/common/menuList', params)
 };

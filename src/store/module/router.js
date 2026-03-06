@@ -1,15 +1,18 @@
 import userApi from '@/api/user';
 import permissionApi from '@/api/permission';
+import router from '@/router';
 
 export default {
   namespaced: true,
   state: {
-    routers: JSON.parse(sessionStorage.getItem('routers')) || []
+    // routers: JSON.parse(sessionStorage.getItem('routers')) || []
+    routers: []
   },
   mutations: {
     SET_ROUTERS: (state, params) => {
       state.routers = params;
-      sessionStorage.setItem('routers', params);
+      router.addRoutes(params);
+      router.options.routes = params;
     }
   },
   actions: {
