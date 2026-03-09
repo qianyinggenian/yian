@@ -36,5 +36,11 @@ export default {
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  remove: (params) => postForm('/sys/user/remove', params)
+  remove: (params) => postForm('/sys/user/remove', params),
+  /**
+   * @Description 获取用户信息
+   * @author qianyinggenian
+   * @date 2023/9/22
+   */
+  getUserInfo: (params) => get('/sys/user/common/getUserInfo', params)
 };

@@ -3,7 +3,6 @@ import VueRouter from 'vue-router';
 import login from '../views/login';
 import layout from '../views/layout';
 import errorView from '../views/404';
-import { config } from '@/router/config';
 import home from '@/views/home/index.vue';
 import { getToken, getRefreshToken } from '@/common/Cookie';
 import constants from '@/common/constants';
@@ -35,7 +34,9 @@ const routes = [
     meta: {
       title: '登录'
     }
-  },
+  }
+];
+const layoutMenu = [
   {
     path: '/layout',
     name: 'layout',
@@ -49,35 +50,82 @@ const routes = [
         meta: {
           title: '首页'
         }
-      },
-      ...config
+      }
     ]
   }
 ];
 const router = new VueRouter({
   routes
 });
-router.beforeEach((to, from, next) => {
-  // console.log('to', to);
-  // console.log('from', from);
+// ... 前面的 import 语句保持不变 ...
+
+router.beforeEach(async (to, from, next) => {
+  // 1. 白名单直接放行
   if (constants.whiteRequestList.includes(to.path)) {
     next();
     return;
   }
-  if (getToken() !== undefined || getRefreshToken() !== undefined) {
-    next();
+
+  const hasToken = getToken() !== undefined || getRefreshToken() !== undefined;
+
+  if (hasToken) {
     if (store.state.router.routers.length === 0) {
-      menuApi.menuList().then((res) => {
-        console.log('res', res);
+      try {
+        // 等待接口返回
+        const res = await menuApi.menuList();
         const { data } = res || {};
-        // store.commit('router/SET_ROUTERS', data.list);
-      });
+        const { list = [] } = data || {};
+
+        const menuList = setChildrenRoute(list);
+        const configChildren = layoutMenu[0].children;
+        layoutMenu[0].children = [...configChildren, ...menuList];
+
+        // 添加路由
+        store.commit('router/SET_ROUTERS', layoutMenu);
+
+        // 【关键修改点】
+        // 不要传对象，不要传 replace: true
+        // 直接使用 to.fullPath 字符串进行重定向
+        // 这会终止当前导航，并发起一个新的导航请求，此时新路由已生效
+        next(to.fullPath);
+        // return; // 确保后面不再执行
+      } catch (error) {
+        console.error('获取菜单失败:', error);
+        sessionStorage.clear();
+        if (store.state.navbar) {
+          store.commit('navbar/SET_CLOSE_ALL_TABS', {});
+        }
+        next('/login');
+      }
+    } else {
+      // 路由已存在，直接放行
+      next();
     }
   } else {
     sessionStorage.clear();
-    store.commit('navbar/SET_CLOSE_ALL_TABS', {});
+    if (store.state.navbar) {
+      store.commit('navbar/SET_CLOSE_ALL_TABS', {});
+    }
     next('/login');
   }
-  // next();
 });
+
+// ... 后面的 setChildrenRoute 函数和 export 保持不变 ...
+function setChildrenRoute (list = []) {
+  const systemMenu = [];
+  for (const key of list) {
+    if (key.type === '0' && key.router) {
+      systemMenu.push({
+        path: key.router,
+        name: key.name,
+        component: () => import(`@/views${key.component}.vue`),
+        meta: {
+          title: key.name,
+          id: key.id
+        }
+      });
+    }
+  }
+  return systemMenu;
+}
 export default router;

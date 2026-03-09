@@ -1,7 +1,7 @@
 import userApi from '@/api/user';
-import permissionApi from '@/api/permission';
+// import permissionApi from '@/api/permission';
 import router from '@/router';
-
+import constants from '@/common/constants';
 export default {
   namespaced: true,
   state: {
@@ -21,16 +21,14 @@ export default {
      * @author qianyinggenian
      * @date 2023/10/12 0012
      */
-    async getUserInfo ({ commit }, account) {
-      console.log('userApi', userApi);
-      const data = await userApi.getUserInfo({ account });
-      console.log('获取到了', data);
-      if (data.code === this.$constants.code.OK) {
-        const result = await permissionApi.permissionInfo({
-          indexName: 'id',
-          indexValue: data.data.permission.permission || []
-        });
-        console.log('获取到了', result);
+    async getUserInfo ({ commit }, userId) {
+      const data = await userApi.getUserInfo({ id: userId });
+      if (data.code === constants.code.OK) {
+        // const result = await permissionApi.permissionInfo({
+        //   indexName: 'id',
+        //   indexValue: data.data.permission.permission || []
+        // });
+        // console.log('获取到了', result);
       }
     }
   }

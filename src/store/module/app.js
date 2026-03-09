@@ -6,7 +6,7 @@ export default {
     personalMsg: JSON.parse(sessionStorage.getItem('personalMsg')) || {
       username: '',
       userId: '',
-      account: ''
+      loginName: ''
     },
     isCollapse: false,
     // 是否显示水印， 1-是，0-否

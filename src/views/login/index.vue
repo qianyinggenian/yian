@@ -187,7 +187,7 @@ export default {
               this.$_store.commit('app/SET_USER_MSG', {
                 username: data.username,
                 userId: data.userId,
-                account: data.account || ''
+                loginName: data.loginName || ''
               });
               this.$nextTick(() => {
                 this.$router.push('/layout');

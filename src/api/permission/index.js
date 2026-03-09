@@ -1,49 +1,30 @@
-import request from '@/utils/axios';
+import { postBody, postForm } from '@/common/js/httpMethods';
 
 export default {
 
   /**
-   * @Description 详情
+   * @Description 获取资源树
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  permissionDetail: (data) => request({
-    url: '/permission/detail',
-    method: 'post',
-    data
-  }),
+  permissionDetail: (params) => postForm('/sys/permission/detail', params),
+
   /**
-   * @Description 列表
+   * @Description 获取资源树
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  permissionList: (data) => request({
-    url: '/permission/list',
-    method: 'post',
-    data
-  }),
+  permissionGetTree: (params) => postForm('/sys/permission/getTree', params),
   /**
-   * @Description 保存
+   * @Description 获取角色列表
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  permissionSave: (data) => {
-    return request({
-      url: '/permission/save',
-      method: 'post',
-      data
-    });
-  },
+  permissionRoleList: (params) => postForm('/sys/permission/getRoleList', params),
   /**
    * @Description 保存
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  permissionInfo: (data) => {
-    return request({
-      url: '/permission',
-      method: 'post',
-      data
-    });
-  }
+  permissionSave: (params) => postBody('/sys/permission/save', params)
 };

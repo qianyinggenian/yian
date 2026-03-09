@@ -4,8 +4,10 @@
       <div class="toolbar">
         <div>类型：</div>
         <proxySelect
-            v-model="type"
-            :options="typeOptions"
+            v-model="roleId"
+            :options="roleList"
+            key-label="roleName"
+            key-value="id"
             @change="handleType"
         >
         </proxySelect>
@@ -30,8 +32,6 @@
 <script>
 import ztree from '@/components/ztree';
 import proxySelect from '@/components/proxySelect/index.vue';
-import { typeOptions } from '@/common/data/dictionaryData';
-import menuApi from '@/api/menu';
 import api from '@/api/permission';
 
 export default {
@@ -42,6 +42,7 @@ export default {
   },
   data () {
     return {
+      roleId: '',
       type: '',
       typeId: '',
       zTreeObj: {},
@@ -60,27 +61,41 @@ export default {
         }
       },
       treeNode: {},
-      typeOptions: typeOptions
+      roleList: []
     };
   },
   props: {},
   watch: {},
   computed: {},
   mounted () {
-    this.typeId = this.typeOptions[0].id;
-    this.type = this.typeOptions[0].value;
     this.$nextTick(() => {
-      this.getInfo();
+      this.getRoleList();
     });
   },
   methods: {
+    /**
+     * @Description 获取角色列表
+     * @author wangkangzhang
+     * @date 2026/3/9
+     */
+    async getRoleList () {
+      const res = await api.permissionRoleList();
+      const { code, data, msg } = res;
+      if (code === this.$constants.code.OK) {
+        this.roleList = data.list || [];
+        this.roleId = this.roleList[0]?.id;
+        await this.getTree();
+      } else {
+        this.$message.error(msg);
+      }
+    },
     /**
      * @Description 获取权限数据
      * @author qianyinggenian
      * @date 2023/10/12
      */
     async getInfo () {
-      const res = await api.permissionDetail({ id: this.typeId });
+      const res = await api.permissionDetail({ id: this.roleId });
       const { code, data } = res;
       if (code === this.$constants.code.OK) {
         this.checkList = data.permission || [];
@@ -95,8 +110,8 @@ export default {
      * @date 2023/9/25
      */
     async getTree () {
-      const res = await menuApi.menuTree();
-      const { code, data, msg } = res;
+      const res = await api.permissionGetTree({ roleId: this.roleId });
+      const { code, data, message } = res;
       if (code === this.$constants.code.OK) {
         this.nodes = data.list || [];
         this.checkList.forEach(value => {
@@ -108,7 +123,7 @@ export default {
           });
         });
       } else {
-        this.$message.error(msg);
+        this.$message.error(message);
       }
     },
     getTreeObj (params) {
@@ -121,14 +136,14 @@ export default {
      * @date 2023/10/12 0012
      */
     handleType (val) {
-      const result = this.typeOptions.find(item => item.value === val);
-      if (result) {
-        this.typeId = result.id;
-      } else {
-        this.typeId = '';
-      }
+      // const result = this.roleList.find(item => item.id === val);
+      // if (result) {
+      //   this.roleId = result.id;
+      // } else {
+      //   this.roleId = '';
+      // }
       this.$nextTick(() => {
-        this.getInfo();
+        this.getTree();
       });
     },
     /**
@@ -154,15 +169,14 @@ export default {
       }).then(async () => {
         this.loading = true;
         const params = {
-          id: this.typeId,
-          type: this.type,
-          permission: this.permissionList
+          roleId: this.roleId,
+          list: this.permissionList
         };
         const res = await api.permissionSave(params);
         if (res.code === this.$constants.code.OK) {
-          this.$message.success(res.msg);
+          this.$message.success(res.message);
         } else {
-          this.$message.error(res.msg);
+          this.$message.error(res.message);
         }
         this.loading = false;
       }).catch(() => {
