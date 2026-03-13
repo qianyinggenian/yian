@@ -420,6 +420,7 @@ export default {
       if (this.diyGetList && typeof this.diyGetList === 'function') {
         this.diyGetList(this.searchValue);
       }
+      this.$emit('search', this.searchValue);
     },
     /**
      * @Description 筛选确定触发

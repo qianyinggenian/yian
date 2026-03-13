@@ -377,3 +377,46 @@ export function getMatchedNames (str, arr, label = 'displayName', value = 'displ
     nameString: matchedNames.join(',') // 字符串形式：'哈哈,sdf,测试'
   };
 }
+/**
+ * 将扁平列表转换为树形结构
+ * @param {Array} list - 原始扁平数组
+ * @param {String} rootId - 根节点的 parentId 标识，默认为 'root'
+ * @returns {Array} - 树形结构数组
+ */
+function listToTree (list, rootId = 'root') {
+  // 1. 创建映射表：key 为 id，value 为节点对象
+  // 使用 Map 或者普通对象都可以，这里用普通对象
+  const map = {};
+  const tree = [];
+
+  // 2. 初始化：将所有节点放入 map，并初始化 children 数组
+  // 注意：这里需要深拷贝或者直接引用，通常直接引用即可，但为了安全可以浅拷贝 children
+  list.forEach(item => {
+    // 确保 children 存在且为数组，防止后端传 null 导致 push 报错
+    item.children = item.children || [];
+    map[item.id] = item;
+  });
+
+  // 3. 构建树：再次遍历，将节点挂载到父节点下
+  list.forEach(item => {
+    const parent = map[item.parentId];
+
+    if (parent) {
+      // 如果找到了父节点，将当前节点加入父节点的 children
+      parent.children.push(item);
+    } else {
+      // 如果没找到父节点（即 parentId 为 root 或 找不到对应 id），视为根节点
+      // 这里做一个额外判断，确保只有真正的根节点才进入 tree 数组
+      if (item.parentId === rootId || !item.parentId) {
+        tree.push(item);
+      } else {
+        // 这种情况通常是数据脏数据（父节点不存在），可以选择忽略或单独处理
+        console.warn(`发现孤立节点，ID: ${item.id}, 缺失的父ID: ${item.parentId}`);
+        // 也可以选择将其强行放入根节点，视业务需求而定
+        // tree.push(item);
+      }
+    }
+  });
+
+  return tree;
+}

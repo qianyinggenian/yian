@@ -84,7 +84,7 @@
               <proxySelect
                   multiple
                   :disabled="disabled"
-                  key-value="roleCode"
+                  key-value="id"
                   key-label="roleName"
                   v-model="ruleForm.roles"
                   :options="roleList"

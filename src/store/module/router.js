@@ -6,13 +6,17 @@ export default {
   namespaced: true,
   state: {
     // routers: JSON.parse(sessionStorage.getItem('routers')) || []
-    routers: []
+    routers: [],
+    menuList: []
   },
   mutations: {
     SET_ROUTERS: (state, params) => {
       state.routers = params;
       router.addRoutes(params);
       router.options.routes = params;
+    },
+    SET_MENU_LIST: (state, params) => {
+      state.menuList = params;
     }
   },
   actions: {

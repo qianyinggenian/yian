@@ -14,6 +14,7 @@
           operationWidth="200px"
           :table-btns="tableBtns"
           :table-data="tableData"
+          :total="total"
           :diy-has-check-box="diyHasCheckBox"
           @add="handleAdd"
           @on-edit="handleEdit"
@@ -23,6 +24,7 @@
           @select="handleSelect"
           @size-change="onSizeChange"
           @current-change="onCurrentChange"
+          @search="handleSearch"
       >
         <template v-slot:roles="{row}">
           <span>{{roleDic(row.roles, roleList)}}</span>
@@ -61,6 +63,7 @@ export default {
       tableData: [],
       selections: [],
       roleList: [],
+      search: '',
       userStatusList: [],
       tableBtns: [
         {
@@ -131,7 +134,7 @@ export default {
     },
     roleDic () {
       return (value, list) => {
-        return getMatchedNames(value, list, 'roleName', 'roleCode').nameString;
+        return getMatchedNames(value, list, 'roleName', 'id').nameString;
       };
     }
   },
@@ -141,6 +144,11 @@ export default {
     });
   },
   methods: {
+    handleSearch (val) {
+      this.search = val;
+      this.pageNum = 1;
+      this.getListJson();
+    },
     /**
      * @Description 获取用户列表
      * @author qianyinggenian
@@ -149,6 +157,7 @@ export default {
     async getListJson () {
       this.loading = true;
       const params = {
+        search: this.search,
         pageNum: this.pageNum, // 第1页 → 传 0（Spring 0-based）
         pageSize: this.pageSize,
         sort: 'createDate',
@@ -160,6 +169,7 @@ export default {
         this.tableData = data.list || [];
         this.userStatusList = data.userStatusList || [];
         this.roleList = data.roleList || [];
+        this.total = data.total;
       } else {
         this.$message.error(message);
       }

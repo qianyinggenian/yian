@@ -25,10 +25,6 @@ import Header from './header/index.vue';
 import sidebar from './sidebar/index.vue';
 import { mapState } from 'vuex';
 import navbar from './navbar/index.vue';
-// import { menuData } from '@/common/data';
-// import { userData } from '@/common/data/userData';
-// import { permissionData } from '@/common/data/permissionData';
-// import { addData, instanceDB } from '@/indexedDB';
 
 export default {
   name: 'indexView',
@@ -71,19 +67,8 @@ export default {
   },
 
   mounted () {
-    this.$nextTick(() => {
-      this.initIndexedDB();
-    });
   },
   methods: {
-    /**
-     * @Description 初始化数据库数据
-     * @author qianyinggenian
-     * @date 2023/10/10
-     */
-    initIndexedDB () {
-      this.$_store.dispatch('router/getUserInfo', this.personalMsg.userId);
-    },
     showWaterMask (flag) {
       if (flag === '1') {
         this.$nextTick(() => {

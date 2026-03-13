@@ -82,6 +82,7 @@ router.beforeEach(async (to, from, next) => {
 
         // 添加路由
         store.commit('router/SET_ROUTERS', layoutMenu);
+        store.commit('router/SET_MENU_LIST', list);
 
         // 【关键修改点】
         // 不要传对象，不要传 replace: true
