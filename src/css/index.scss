@@ -250,3 +250,16 @@
 .el-color-picker__trigger {
   border: 1px solid #409eff !important;
 }
+.el-tooltip__popper {
+  max-width: 40vw !important; /* 最大宽度为屏幕宽度的 40%，自适应不同屏幕 */
+  /* 或者使用固定像素: max-width: 500px !important; */
+
+  word-wrap: break-word !important;
+  word-break: break-all !important;
+  white-space: pre-wrap !important;
+
+  /* 优化美观度 */
+  padding: 10px 15px !important;
+  line-height: 1.6 !important;
+  text-align: left !important;
+}

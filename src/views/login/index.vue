@@ -164,24 +164,28 @@ export default {
       console.log('checked', this.checked);
     },
     handleLogin () {
-      try {
-        this.$refs.ruleForm.validate(async (valid) => {
-          if (valid) {
-            const params = {
-              loginName: this.encrypt(this.formData.username),
-              password: this.encrypt(this.formData.password)
-            };
-            localStorage.setItem('checked', this.checked);
-            if (this.checked === 'yes') {
-              localStorage.setItem('cu', this.encryptFn(this.formData.username));
-              localStorage.setItem('pr', this.encryptFn(this.formData.password));
-            } else {
-              localStorage.removeItem('cu');
-              localStorage.removeItem('pr');
-            }
+      this.$refs.ruleForm.validate(async (valid) => {
+        if (valid) {
+          // 准备参数（加密等）
+          const params = {
+            loginName: this.encrypt(this.formData.username),
+            password: this.encrypt(this.formData.password)
+          };
+          localStorage.setItem('checked', this.checked);
+          if (this.checked === 'yes') {
+            localStorage.setItem('cu', this.encryptFn(this.formData.username));
+            localStorage.setItem('pr', this.encryptFn(this.formData.password));
+          } else {
+            localStorage.removeItem('cu');
+            localStorage.removeItem('pr');
+          }
+
+          // 使用 try-catch 捕获 api.login 的错误
+          try {
             const result = await api.login(params);
             const { code, data, message: msg } = result;
             if (code === this.$constants.code.OK) {
+              console.log('登录成功');
               setToken(yiAnToken, data.token);
               setRefreshToken(data.refreshToken);
               this.$_store.commit('app/SET_USER_MSG', {
@@ -190,17 +194,29 @@ export default {
                 loginName: data.loginName || ''
               });
               this.$nextTick(() => {
-                this.$router.push('/layout');
+                // 处理路由跳转的 Promise 拒绝
+                this.$router.replace('/home').catch(err => {
+                  console.error('路由跳转失败', err);
+                  // 可以在这里显示提示，但一般不需要
+                });
               });
               this.$message.success(msg);
             } else {
               this.$message.error(msg);
             }
+          } catch (error) {
+            console.error('登录请求失败', error);
+            // 显示用户友好的错误提示
+            this.$message.error(error?.message || '登录失败，请稍后重试');
+          } finally {
+            // 关闭 loading 状态（如果你有 loading 控制）
+            this.loading = false;
           }
-        });
-      } catch (e) {
-        console.log(e);
-      }
+        } else {
+          // 表单验证失败，可以返回 false 或什么都不做
+          return false;
+        }
+      });
     }
   }
 };

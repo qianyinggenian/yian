@@ -31,7 +31,7 @@
 
 <script>
 import submenu from './submenu.vue';
-import { config } from '@/router/config';
+// import { config } from '@/router/config';
 import { mapState } from 'vuex';
 
 export default {
@@ -41,7 +41,7 @@ export default {
   },
   data () {
     return {
-      authRoutes: config,
+      authRoutes: [],
       collapse: false
     };
   },
@@ -72,7 +72,6 @@ export default {
       if (menuList && menuList.length > 0) {
         const list = menuList.filter(item => item.type === '0');
         this.authRoutes = this.listToTree(list);
-        console.log('treeList', this.authRoutes);
       }
     },
     /**

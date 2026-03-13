@@ -198,7 +198,7 @@ export default {
             const style = `color:${key.color};margin-left:8px;font-size: 16px;text-decoration: none!important;`;
             // value:键值对的值;key:键值对的键;mapObj:Map对象
             // 根节点只有新增
-            if ((treeNode.id === 'root' && key.name === 'add') ||
+            if ((treeNode.id === 'root' && (['add'].includes(key.name))) ||
                 // 非根节点和按钮节点有新增、编辑和删除
                 (treeNode.id !== 'root' && treeNode.type !== 'btn' && (['add', 'edit', 'remove'].includes(key.name))) ||
                 // 按钮节点只有编辑和删除

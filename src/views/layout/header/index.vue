@@ -130,6 +130,8 @@ export default {
             this.$_store.commit('navbar/SET_CLOSE_ALL_TABS', {});
 
             this.$_store.commit('app/SET_WATER_MARK', '0');
+            this.$_store.commit('router/SET_ROUTERS', []);
+            this.$_store.commit('router/SET_MENU_LIST', []);
             this.$nextTick(() => {
               this.$router.push('/login');
             });
