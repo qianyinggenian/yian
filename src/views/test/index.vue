@@ -85,7 +85,7 @@
       <button disabled class="btn type-4">按钮</button>
       <button  class="btn type-5">按钮</button>
     </div>
-
+    <fileView></fileView>
     <div class="nav-btn"></div>
   </div>
 </template>
@@ -96,6 +96,7 @@ import proxyInput from '@/components/proxyInput/index.vue';
 import navTabs from '../layout/navbar/index1.vue';
 import axios from 'axios';
 import tMap from './tMap.vue';
+import fileView from './file.vue';
 // import imgURL from '../imageWatermark/img/bj.jpg';
 export default {
   name: 'index',
@@ -103,7 +104,8 @@ export default {
     navTabs,
     tMap,
     proxySelect,
-    proxyInput
+    proxyInput,
+    fileView
   },
   data () {
     return {
