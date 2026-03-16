@@ -1,33 +1,32 @@
 <template>
-  <div style="padding: 30px;">
-    <h3>MinIO 文件上传</h3>
+  <div style="padding: 30px; max-width: 700px; margin: 0 auto;">
+    <h3>智能文件上传（≤50M普通 / >50M分片）</h3>
+    <input type="file" @change="handleFileChange" multiple />
 
-    <!-- 上传区域 -->
-    <div style="margin: 20px 0;">
-      <input
-          type="file"
-          multiple
-          @change="handleUpload"
-          style="padding: 5px;"
-      />
-      <div style="color: #999; margin-top: 8px;">
-        支持多文件上传，单文件最大 100MB
+    <div
+        v-for="(item, idx) in uploadList"
+        :key="idx"
+        style="margin-top: 15px; padding: 10px; border: 1px solid #eee;"
+    >
+      <div>{{ item.file.name }}</div>
+
+      <div style="background:#eee;height:6px;border-radius:3px; margin: 6px 0;">
+        <div
+            style="height:6px;background:#409eff;border-radius:3px;transition:width 0.2s;"
+            :style="{ width: item.percent + '%' }"
+        ></div>
       </div>
-    </div>
 
-    <!-- 文件列表 -->
-    <div v-if="fileList.length > 0" style="margin-top: 30px;">
-      <h4>已上传文件</h4>
-      <div
-          v-for="(item, idx) in fileList"
-          :key="idx"
-          style="display: flex; align-items: center; gap: 15px; margin-top: 10px;"
-      >
-        <span>{{ item.name }}</span>
-        <a :href="item.url" target="_blank" style="color: #409eff;">预览</a>
+      <div style="font-size:12px;color:#666;display:flex;gap:10px;">
+        <span>进度：{{ item.percent }}% {{ item.mode === 'normal' ? '普通上传' : '分片上传' }}</span>
+
+        <!-- 只有分片上传才显示暂停/恢复 -->
+        <button v-if="item.mode === 'chunk' && !item.paused" @click="pause(item)">暂停</button>
+        <button v-else-if="item.mode === 'chunk' && item.paused" @click="resume(item)">恢复</button>
+
         <button
-            @click="handleDel(item)"
-            style="border: none; background: #f56c6c; color: #fff; padding: 3px 10px; border-radius: 3px;cursor: pointer;"
+            style="color:red;border:none;background:none;cursor:pointer"
+            @click="handleDelete(item, idx)"
         >
           删除
         </button>
@@ -37,58 +36,132 @@
 </template>
 
 <script>
-import { uploadMinio, deleteMinio } from '@/api/minio';
+import {
+  uploadMinio2,
+  uploadChunk,
+  mergeChunks,
+  deleteMinio
+} from '@/api/minio';
 
 export default {
-  name: 'MinioUpload',
   data () {
     return {
-      fileList: []
+      uploadList: [],
+      chunkSize: 5 * 1024 * 1024, // 分片大小5MB
+      maxNormalSize: 50 * 1024 * 1024 // 50MB 分界线
     };
   },
   methods: {
-    // 选择文件 + 自动上传
-    async handleUpload (e) {
+    // 选择文件
+    handleFileChange (e) {
       const files = e.target.files;
       if (!files.length) return;
 
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        await this.upload(file);
+        this.createTask(files[i]);
       }
       e.target.value = '';
     },
 
-    // 上传请求
-    async upload (file) {
-      try {
-        const res = await uploadMinio(file);
-        if (res.code === 200) {
-          this.fileList.push({
-            name: file.name,
-            fileName: res.fileName,
-            url: res.url
-          });
-          this.$message?.success('上传成功') || console.log('上传成功');
-        } else {
-          this.$message?.error(res.msg) || console.log('上传失败');
-        }
-      } catch (err) {
-        this.$message?.error('上传异常') || console.log('上传异常');
+    // 创建上传任务（自动判断大小）
+    createTask (file) {
+      const fileId = file.name + '-' + file.size + '-' + file.lastModified;
+      const isBigFile = file.size > this.maxNormalSize;
+
+      const task = {
+        file,
+        fileId,
+        percent: 0,
+        currentChunk: 0,
+        totalChunks: isBigFile ? Math.ceil(file.size / this.chunkSize) : 1,
+        paused: false,
+        finalFileName: '',
+        mode: isBigFile ? 'chunk' : 'normal' // 模式：chunk / normal
+      };
+
+      this.uploadList.push(task);
+
+      // 根据大小选择上传方式
+      if (isBigFile) {
+        this.startChunkUpload(task); // 分片
+      } else {
+        this.startNormalUpload(task); // 普通
       }
     },
 
-    // 删除文件
-    async handleDel (item) {
-      if (!confirm('确定删除？')) return;
+    // =============== 普通上传（≤50MB） ===============
+    async startNormalUpload (task) {
       try {
-        const res = await deleteMinio(item.fileName);
+        const res = await uploadMinio2(task.file, null, null, (progress) => {
+          task.percent = Math.floor((progress.loaded / progress.total) * 100);
+        });
+
         if (res.code === 200) {
-          this.fileList = this.fileList.filter(f => f.fileName !== item.fileName);
-          this.$message?.success('删除成功');
+          task.percent = 100;
+          task.finalFileName = res.fileName;
+          this.$message.success('上传完成：' + task.file.name);
         }
       } catch (err) {
-        this.$message?.error('删除失败');
+        console.error('普通上传失败', err);
+      }
+    },
+
+    // =============== 分片上传（>50MB） ===============
+    async startChunkUpload (task) {
+      const {
+        file,
+        fileId,
+        totalChunks
+      } = task;
+
+      for (let i = task.currentChunk; i < totalChunks; i++) {
+        if (task.paused) return;
+
+        const start = i * this.chunkSize;
+        const end = Math.min(start + this.chunkSize, file.size);
+        const chunk = file.slice(start, end);
+
+        try {
+          await uploadChunk(chunk, fileId, i, file.size);
+          task.currentChunk = i + 1;
+          task.percent = Math.round((task.currentChunk / task.totalChunks) * 100);
+
+          if (task.currentChunk >= totalChunks) {
+            const res = await mergeChunks(fileId, file.name, totalChunks);
+            if (res.code === 200) {
+              task.percent = 100;
+              task.finalFileName = res.fileName;
+              this.$message.success('上传完成：' + file.name);
+            }
+          }
+        } catch (err) {
+          console.error('分片上传失败', err);
+        }
+      }
+    },
+
+    // 暂停（仅分片）
+    pause (task) {
+      task.paused = true;
+    },
+
+    // 恢复（仅分片）
+    resume (task) {
+      task.paused = false;
+      this.startChunkUpload(task);
+    },
+
+    // 删除
+    async handleDelete (item, index) {
+      item.paused = true;
+      try {
+        if (item.percent === 100 && item.finalFileName) {
+          await deleteMinio(item.finalFileName);
+        }
+        this.uploadList.splice(index, 1);
+        this.$message.success('删除成功');
+      } catch (err) {
+        this.$message.error('删除失败');
       }
     }
   }
