@@ -96,7 +96,7 @@ import proxyInput from '@/components/proxyInput/index.vue';
 import navTabs from '../layout/navbar/index1.vue';
 import axios from 'axios';
 import tMap from './tMap.vue';
-import fileView from './file.vue';
+import fileView from '@/components/proxyUpload/index.vue';
 // import imgURL from '../imageWatermark/img/bj.jpg';
 export default {
   name: 'index',

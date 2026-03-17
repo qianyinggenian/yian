@@ -45,7 +45,7 @@ service.interceptors.request.use(config => {
   const token = getToken();
   if (token) {
     config.headers[yiAnToken] = `${yiAnToken} ${token}`;
-    config.headers.Authorization = `Bearer ${token}`;
+    // config.headers.Authorization = `Bearer ${token}`;
   } else {
     redirectToLogin();
   }
@@ -93,14 +93,14 @@ service.interceptors.response.use(
           // 重发当前请求
           config._retry = true;
           config.headers[yiAnToken] = `${yiAnToken} ${newToken}`;
-          config.headers.Authorization = `Bearer ${newToken}`;
+          // config.headers.Authorization = `Bearer ${newToken}`;
           return service(config);
         } else {
           // 等待刷新完成
           return new Promise(resolve => {
             subscribeTokenRefresh(token => {
               config.headers[yiAnToken] = `${yiAnToken} ${token}`;
-              config.headers.Authorization = `Bearer ${token}`;
+              // config.headers.Authorization = `Bearer ${token}`;
               resolve(service(config));
             });
           });

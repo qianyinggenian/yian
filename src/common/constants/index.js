@@ -2,11 +2,7 @@ const constants = {
   whiteRequestList: [ // 请求
     '/login',
     '/auth/login',
-    '/auth/getPublicKey',
-    '/minio/upload',
-    '/minio/preview',
-    '/minio/download',
-    '/minio/delete'
+    '/auth/getPublicKey'
   ],
   code: {
     OK: 200,

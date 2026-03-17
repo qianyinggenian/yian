@@ -58,6 +58,10 @@ export default {
       operations: [],
       columns: [
         {
+          prop: 'title',
+          label: '业务模块'
+        },
+        {
           prop: 'businessType',
           label: '业务类型'
         },
