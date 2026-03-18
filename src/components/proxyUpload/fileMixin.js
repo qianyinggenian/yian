@@ -11,6 +11,25 @@ export default {
       zip: ['zip', 'rar', '7z']
     };
   },
+  computed: {
+    iconClassFn () {
+      return (type) => {
+        if (this.imageTypes.includes(type)) {
+          return 'images';
+        } else if (this.pdf.includes(type)) {
+          return 'pdf';
+        } else if (this.doc.includes(type)) {
+          return 'word';
+        } else if (this.excel.includes(type)) {
+          return 'excel';
+        } else if (this.ppt.includes(type)) {
+          return 'ppt';
+        } else {
+          return 'file';
+        }
+      };
+    }
+  },
   methods: {
 
   }

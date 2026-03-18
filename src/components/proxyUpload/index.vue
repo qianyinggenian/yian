@@ -16,20 +16,39 @@
               :item="item"
               @remove="(val) =>handleRemove(val,idx)"
               @click="(val) =>handleClickFile(val, idx)"
-          />
+              @download="(val) =>downloadFile(val)"
+            />
         </div>
       </div>
     </template>
+    <PdfView
+        ref="pdfModal"
+        :fileName="fileName"
+        v-if="pdfVisible"
+        :fileUrl="previewUrl"
+        @close="handleClosePreview"
+    />
+    <DocxView
+        ref="docxModal"
+        :fileName="fileName"
+        v-if="docxVisible"
+        :fileUrl="previewUrl"
+        @close="handleClosePreview"
+    />
   </div>
 </template>
 
 <script>
 import uploadApi from '@/api/minio';
 import listView from './listView.vue';
+import PdfView from './PdfView.vue';
+import DocxView from './DocxView.vue';
 
 export default {
   components: {
-    listView
+    listView,
+    PdfView,
+    DocxView
   },
   data () {
     return {
@@ -37,6 +56,9 @@ export default {
       fileName: '',
       files: [],
       uploadList: [],
+      pdfVisible: false,
+      docxVisible: false,
+      previewUrl: '',
       chunkSize: 5 * 1024 * 1024, // 分片大小5MB
       maxNormalSize: 50 * 1024 * 1024 // 50MB 分界线
     };
@@ -194,7 +216,7 @@ export default {
       try {
         if (item.percent === 100 && item.finalFileName) {
           const params = {
-            filename: item.finalFileName
+            fileName: item.finalFileName
           };
           await uploadApi.deleteMinio(params);
         }
@@ -212,7 +234,7 @@ export default {
         type: 'warning'
       }).then(async () => {
         const params = {
-          filename: item.filename
+          fileName: item.fileName
         };
         const { code } = await uploadApi.deleteMinio(params);
         if (code === this.$constants.code.OK) {
@@ -224,8 +246,55 @@ export default {
       });
     },
     handleClickFile (item, index) {
-      console.log('item', item);
-      console.log('index', index);
+      this.fileName = item.fileName;
+      if (['pdf', 'doc', 'docx'].includes(item.type)) {
+        this.openPdf(item);
+      }
+    },
+
+    async downloadFile (item) {
+      try {
+        const blob = await uploadApi.downloadFileApi({
+          fileName: item.identifier
+        });
+        const a = document.createElement('a');
+        const url = window.URL.createObjectURL(blob);
+        a.href = url;
+        a.download = item.fileName; // 原始文件名
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.$message.success('下载成功');
+      } catch (e) {
+        this.$message.error('下载失败');
+      }
+    },
+    reset () {
+      this.fileName = '';
+      this.previewUrl = '';
+      this.pdfVisible = false;
+      this.docxVisible = false;
+    },
+    handleClosePreview () {
+      this.reset();
+    },
+    // 打开 PDF
+    async openPdf (item) {
+      const res = await uploadApi.getFilePreview({ fileName: item.identifier });
+      if (res.code === 200) {
+        this.previewUrl = res.url;
+
+        if (['pdf'].includes(item.type)) {
+          this.pdfVisible = true;
+          this.$nextTick(() => {
+            this.$refs.pdfModal.setUrl();
+          });
+        } else if (['doc', 'docx'].includes(item.type)) {
+          this.docxVisible = true;
+          this.$nextTick(() => {
+            this.$refs.docxModal.setUrl();
+          });
+        }
+      }
     }
   }
 };

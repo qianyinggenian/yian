@@ -8,7 +8,10 @@ export default {
   deleteMinioSoft: (params) => postForm('/minio/delete', { ...params, deleteType: '1' }),
   listByAttachment: (params) => get('/minio/listByAttachment', params),
   uploadChunk: (params) => postForm('/minio/uploadChunk', params),
-  mergeChunks: (params) => postForm('/minio/mergeChunks', params)
+  mergeChunks: (params) => postForm('/minio/mergeChunks', params),
+  downloadFileApi: (params) => get('/minio/download', params, {
+    responseType: 'blob'
+  })
 
 };
 // // 普通上传

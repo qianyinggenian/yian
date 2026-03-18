@@ -18,7 +18,7 @@
         </div>
       </div>
       <div class="resize">
-        <div :class="className" @mousedown="mousedown">
+        <div class="btn" @mousedown="mousedown">
         </div>
       </div>
     </div>
@@ -38,7 +38,7 @@ export default {
         left: 0,
         top: 0
       },
-      window: {
+      windowObj: {
         height: 0,
         width: 0
       },
@@ -71,8 +71,8 @@ export default {
     },
     divStyle () {
       return {
-        height: `${this.window.height}px`,
-        width: `${this.window.width}px`
+        height: `${this.windowObj.height}px`,
+        width: `${this.windowObj.width}px`
       };
     },
     dialogPosition () {
@@ -121,23 +121,18 @@ export default {
     }
   },
   watch: {
-    window: {
-      handler (newValue, oldValue) {
-        this.initHeight(newValue.height);
-        this.initWidth(newValue.width);
-      },
-      deep: true
-    }
   },
   mounted () {
-    this.window.width = window.innerWidth;
-    this.window.height = window.innerHeight;
+    this.windowObj.width = window.innerWidth;
+    this.windowObj.height = window.innerHeight;
     this.initStyle();
     // 监听浏览器窗口变化
     window.onresize = () => {
       return (() => {
-        this.window.width = window.innerWidth;
-        this.window.height = window.innerHeight;
+        this.windowObj.width = window.innerWidth;
+        this.windowObj.height = window.innerHeight;
+        this.initHeight(this.windowObj.height);
+        this.initWidth(this.windowObj.width);
       })();
     };
   },
@@ -204,8 +199,8 @@ export default {
     handleFullscreen (str) {
       this.fullscreen = str === 'max';
       if (this.fullscreen) {
-        this.window.height = `${window.innerHeight}px`;
-        this.window.width = `${window.innerWidth}px`;
+        this.windowObj.height = window.innerHeight;
+        this.windowObj.width = window.innerWidth;
         this.modalStyle.height = window.innerHeight;
         this.modalStyle.width = window.innerWidth;
         this.position.top = 0;
@@ -245,6 +240,12 @@ export default {
     mousedown (e) {
       this.clicked = true;
       window.addEventListener('mousemove', this.move, false);
+      window.addEventListener('mouseup', this.stopMove, false);
+      e.preventDefault(); // 移动时禁用默认事件
+    },
+    mouseleave (e) {
+      this.clicked = false;
+      window.removeEventListener('mousemove', this.move, false);
       window.addEventListener('mouseup', this.stopMove, false);
       e.preventDefault(); // 移动时禁用默认事件
     },

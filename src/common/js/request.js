@@ -87,6 +87,7 @@ service.interceptors.response.use(
           setToken(newToken);
           setRefreshToken(newRefreshToken);
 
+          localStorage.setItem('TOKEN', newToken);
           // 重发所有请求
           onRefreshed(newToken);
 

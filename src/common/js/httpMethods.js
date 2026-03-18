@@ -4,11 +4,15 @@ import service from '@/common/js/request';
 /**
  * GET 请求
  */
-export function get (url, params = {}) {
+/**
+ * GET 请求
+ */
+export function get (url, params = {}, config = {}) {
   return service({
     method: 'get',
     url,
-    params
+    params,
+    ...config
   });
 }
 

@@ -186,6 +186,7 @@ export default {
             const { code, data, message: msg } = result;
             if (code === this.$constants.code.OK) {
               console.log('登录成功');
+              localStorage.setItem('TOKEN', data.token);
               setToken(yiAnToken, data.token);
               setRefreshToken(data.refreshToken);
               this.$_store.commit('app/SET_USER_MSG', {
