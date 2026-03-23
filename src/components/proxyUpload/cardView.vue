@@ -42,20 +42,60 @@ export default {
 
 <template>
 <div class="file">
-  <div class="file-item"></div>
+  <div class="file-item">
+    <el-image
+        style="width: 120px;height: 120px"
+        fit="fill"
+        v-if="imageTypes.includes(item.type)"
+        :src="item.previewUrl">
+    </el-image>
+    <div class="file-name" :title="item.fileName" @click="handleFileClick">
+      <span>{{item.fileName}}{{item.fileName}}{{item.fileName}}</span>
+    </div>
+  </div>
 </div>
 </template>
 
 <style scoped lang="scss">
+$border-radius: 4px;
 .file {
   width: 100%;
   height: 100%;
+  cursor: pointer;
   .file-item {
     width: 100%;
     height: 100%;
-    border-radius: 4px;
-    background: #409eff;
+    border-radius: $border-radius;
+    background: var(--border-color);
+    border: 1px solid var(--border-color);
     overflow: hidden;
+    position: relative;
+
+    .file-name {
+      width: 100%;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 32px;
+      color: #000;
+      border-radius: 0 0 $border-radius $border-radius;
+      /* 毛玻璃核心代码 */
+      backdrop-filter: blur(2px);            /* 模糊背景 (毛玻璃效果) */
+      -webkit-backdrop-filter: blur(2px);    /* 兼容 Safari */
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      padding: 0 8px;
+      box-shadow: 0 0 30px 10px rgba(0,0,0,.3);
+      span {
+
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
   }
 }
 </style>
