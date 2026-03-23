@@ -2,7 +2,7 @@ import { postForm, get, filePostForm } from '@/common/js/httpMethods';
 
 export default {
   uploadMinio: (params) => postForm('/minio/upload', params),
-  uploadMinio2: (params, onUploadProgress) => filePostForm('/minio/upload', params, { onUploadProgress }),
+  uploadMinio2: (params, onUploadProgress) => postForm('/minio/upload', params, { onUploadProgress }),
   getFilePreview: (params) => get('/minio/preview', params),
   deleteMinio: (params) => postForm('/minio/delete', params),
   deleteMinioSoft: (params) => postForm('/minio/delete', { ...params, deleteType: '1' }),

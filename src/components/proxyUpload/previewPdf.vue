@@ -1,31 +1,41 @@
 <template>
-  <div v-if="isShow" class="word-modal">
-    <div class="word-box">
-      <button class="close" @click="close">×</button>
-      <!-- 🔥 这一行直接预览 Word -->
-      <iframe
-          :src="`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}`"
-          width="100%"
-          height="100%"
-          frameborder="0"
-      ></iframe>
-    </div>
-  </div>
+  <proxy-dialog
+      ref="dialog"
+      :visible.sync="isShow"
+      width="80%"
+      height="80%"
+      :title="title"
+      @close="handleClose"
+      :is-show-footer="false"
+  >
+    <iframe
+        :src="previewUrl"
+        width="100%"
+        height="100%"
+        frameborder="0"
+    ></iframe>
+  </proxy-dialog>
 </template>
 
 <script>
+import proxyDialog from '@/components/proxyDialog/index.vue';
+
 export default {
-  name: 'WordPreviewModal',
+  name: 'previewPdf',
+  components: { proxyDialog },
   data () {
     return {
       previewUrl: '',
       isShow: false,
-      title: 'Word预览'
+      title: 'PDF预览'
     };
   },
   props: {
     fileUrl: String,
     fileName: String
+  },
+  watch: {},
+  mounted () {
   },
   methods: {
     setUrl () {
@@ -35,7 +45,8 @@ export default {
       }
       this.previewUrl = `/pdfjs/web/viewer.html?file=${encodeURIComponent(this.fileUrl)}`;
     },
-    close () {
+    handleClose () {
+      this.isShow = false;
       this.$emit('update:visible', false);
       this.$emit('close');
     }
@@ -44,7 +55,7 @@ export default {
 </script>
 
 <style scoped>
-.word-modal {
+.pdf-modal {
   position: fixed;
   top: 0;
   left: 0;
@@ -56,12 +67,14 @@ export default {
   align-items: center;
   justify-content: center;
 }
-.word-box {
+
+.pdf-box {
   width: 90%;
   height: 90%;
   background: #fff;
   position: relative;
 }
+
 .close {
   position: absolute;
   right: -15px;

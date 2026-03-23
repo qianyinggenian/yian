@@ -420,3 +420,17 @@ function listToTree (list, rootId = 'root') {
 
   return tree;
 }
+export function getFileExtension (filename) {
+  if (!filename) return '';
+
+  // 找到最后一个点的位置
+  const lastDotIndex = filename.lastIndexOf('.');
+
+  // 如果没有点，或者点在第一个字符之前（如 .gitignore），返回空字符串
+  if (lastDotIndex === -1 || lastDotIndex === 0) {
+    return '';
+  }
+
+  // 截取点之后的部分并转为小写（可选，方便比较）
+  return filename.slice(lastDotIndex + 1).toLowerCase();
+}

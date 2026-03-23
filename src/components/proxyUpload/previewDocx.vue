@@ -8,34 +8,36 @@
       @close="handleClose"
       :is-show-footer="false"
   >
-    <iframe
+    <vue-office-docx
         :src="previewUrl"
-        width="100%"
-        height="100%"
-        frameborder="0"
-    ></iframe>
+        @rendered="renderedHandler"
+        @error="errorHandler"
+    />
   </proxy-dialog>
 </template>
 
 <script>
+// 引入VueOfficeDocx组件
+import VueOfficeDocx from '@vue-office/docx';
+// 引入相关样式
+import '@vue-office/docx/lib/index.css';
 import proxyDialog from '@/components/proxyDialog/index.vue';
-
 export default {
-  name: 'PdfPreviewModal',
-  components: { proxyDialog },
+  name: 'previewDocx',
+  components: {
+    proxyDialog,
+    VueOfficeDocx
+  },
   data () {
     return {
       previewUrl: '',
       isShow: false,
-      title: 'PDF预览'
+      title: 'Word预览'
     };
   },
   props: {
     fileUrl: String,
     fileName: String
-  },
-  watch: {},
-  mounted () {
   },
   methods: {
     setUrl () {
@@ -43,10 +45,15 @@ export default {
       if (this.fileName) {
         this.title = `${this.fileName}-预览`;
       }
-      this.previewUrl = `/pdfjs/web/viewer.html?file=${encodeURIComponent(this.fileUrl)}`;
+      this.previewUrl = this.fileUrl;
+    },
+    renderedHandler () {
+      console.log('渲染完成');
+    },
+    errorHandler () {
+      console.log('渲染失败');
     },
     handleClose () {
-      this.isShow = false;
       this.$emit('update:visible', false);
       this.$emit('close');
     }
@@ -55,7 +62,7 @@ export default {
 </script>
 
 <style scoped>
-.pdf-modal {
+.word-modal {
   position: fixed;
   top: 0;
   left: 0;
@@ -67,14 +74,12 @@ export default {
   align-items: center;
   justify-content: center;
 }
-
-.pdf-box {
+.word-box {
   width: 90%;
   height: 90%;
   background: #fff;
   position: relative;
 }
-
 .close {
   position: absolute;
   right: -15px;

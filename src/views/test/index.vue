@@ -85,7 +85,8 @@
       <button disabled class="btn type-4">按钮</button>
       <button  class="btn type-5">按钮</button>
     </div>
-    <fileView></fileView>
+    {{sessionId}}
+    <fileView v-model="sessionId" show-type="card"></fileView>
     <div class="nav-btn"></div>
   </div>
 </template>
@@ -109,6 +110,7 @@ export default {
   },
   data () {
     return {
+      sessionId: 'da8afe2c-3ed9-469f-a9bc-82ea57f87a33',
       isShowTMap: false,
       href: 'http://localhost:8888/yian/img/45.jpg',
       logoUrl: require('@/assets/45.jpg'),

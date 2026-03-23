@@ -13,7 +13,8 @@ export default {
   },
   computed: {
     iconClassFn () {
-      return (type) => {
+      return (fileType) => {
+        const type = fileType.toLowerCase();
         if (this.imageTypes.includes(type)) {
           return 'images';
         } else if (this.pdf.includes(type)) {
