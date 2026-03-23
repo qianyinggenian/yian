@@ -50,7 +50,7 @@ export default {
         :src="item.previewUrl">
     </el-image>
     <div class="file-name" :title="item.fileName" @click="handleFileClick">
-      <span>{{item.fileName}}{{item.fileName}}{{item.fileName}}</span>
+      <span>{{item.fileName}}</span>
     </div>
   </div>
 </div>
