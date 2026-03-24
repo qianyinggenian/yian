@@ -1,14 +1,14 @@
 <template>
   <div style="padding: 30px; margin: 0 auto;">
-    <div class="upload-box">
-      <input style="display: none" type="file" ref="uploadBtn" accept=".*" multiple  @change="handleFileChange">
+    <div class="upload-box" v-if="!disabled">
+      <input style="display: none" type="file" ref="uploadBtn" :accept="accept" multiple  @change="handleFileChange">
       <el-button type="primary" size="small" @click="handleUpload">选择文件</el-button>
       <span class="file-accept-tips" :title="acceptTips">{{ acceptTips }}</span>
     </div>
 
     <template>
       <div v-if="showType === 'list'" class="list-container">
-        <div  class="list-file-item"
+        <div class="list-file-item" :class="`list-${direction}`"
             v-for="(item, idx) in uploadList"
               :key="idx">
           <listView
@@ -115,6 +115,18 @@ export default {
     showType: {
       type: String,
       default: 'list'
+    },
+    direction: {
+      type: String,
+      default: 'horizontal'
+    },
+    disabled: {
+      type: Boolean,
+      default: false
+    },
+    accept: {
+      type: String,
+      default: '*'
     }
   },
   watch: {
@@ -207,6 +219,7 @@ export default {
           this.$nextTick(() => {
             this.getFileList();
           });
+          this.$emit('success');
         }
       } catch (err) {
         console.error('普通上传失败', err);
@@ -252,6 +265,7 @@ export default {
               this.$nextTick(() => {
                 this.getFileList();
               });
+              this.$emit('success');
             }
           }
         } catch (err) {
@@ -287,6 +301,7 @@ export default {
           if (this.uploadList.length === 0) {
             this.$emit('input', '');
           }
+          this.$emit('remove');
         }
       }).catch(() => {
         console.log('取消删除');
@@ -377,11 +392,17 @@ export default {
   padding-top: 16px;
 
   .list-file-item {
-    width: calc(50% - 8px);
     padding: 8px;
     box-sizing: border-box;
     border: 1px solid #409EFF;
     border-radius: 4px;
+  }
+  .list-horizontal {
+    width: calc(33% - 8px);
+  }
+
+  .list-vertical {
+    width: 100%;
   }
 }
 .grid-container {

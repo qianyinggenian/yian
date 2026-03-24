@@ -22,7 +22,7 @@ export default {
         } else if (this.doc.includes(type)) {
           return 'word';
         } else if (this.excel.includes(type)) {
-          return 'excel';
+          return 'xlsx';
         } else if (this.ppt.includes(type)) {
           return 'ppt';
         } else {

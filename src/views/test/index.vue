@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="container">
     <embed id="RoutonReader" type="application/mozilla-npruntime-scriptable-plugin" width="1" height="1" />
     <p>测试</p>
     <p>测试</p>
@@ -85,9 +85,9 @@
       <button disabled class="btn type-4">按钮</button>
       <button  class="btn type-5">按钮</button>
     </div>
-    {{sessionId}}
-    <fileView v-model="sessionId" show-type="card"></fileView>
     <div class="nav-btn"></div>
+    {{sessionId}}
+    <fileView v-model="sessionId" direction="horizontal"></fileView>
   </div>
 </template>
 
@@ -333,6 +333,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.container {
+  background: #0a1a34;
+  overflow-y: auto;
+}
 .el-select,.el-input {
   width: 600px;
 }
