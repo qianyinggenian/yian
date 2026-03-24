@@ -184,11 +184,8 @@ export default {
       const files = e.target.files;
       if (!files.length) return;
 
-      let selectedFiles;
-      if (this.maxCount === 0) {
-        console.log('files', files);
-        selectedFiles = Array.from(files);
-      } else {
+      let selectedFiles = Array.from(files);
+      if (this.maxCount !== 0) {
         const alreadyCount = this.uploadList.length;
         const canAdd = this.maxCount - alreadyCount;
         if (canAdd <= 0) {
