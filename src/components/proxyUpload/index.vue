@@ -1,7 +1,7 @@
 <template>
   <div style="padding: 30px; margin: 0 auto;">
     <div class="upload-box" v-if="!disabled">
-      <input style="display: none" type="file" ref="uploadBtn" :accept="accept" multiple  @change="handleFileChange">
+      <input style="display: none" type="file" ref="uploadBtn" :accept="accept" :multiple="multiple"  @change="handleFileChange">
       <el-button type="primary" size="small" @click="handleUpload">选择文件</el-button>
       <span class="file-accept-tips" :title="acceptTips">{{ acceptTips }}</span>
     </div>
@@ -104,6 +104,7 @@ export default {
       type: String,
       default: ''
     },
+    /* 桶名 */
     bucket: {
       type: String,
       default: 'yian'
@@ -116,6 +117,7 @@ export default {
       type: String,
       default: 'list'
     },
+    /* showType为list时生效，可取值为：horizontal、vertical */
     direction: {
       type: String,
       default: 'horizontal'
@@ -123,6 +125,10 @@ export default {
     disabled: {
       type: Boolean,
       default: false
+    },
+    multiple: {
+      type: Boolean,
+      default: true
     },
     accept: {
       type: String,
