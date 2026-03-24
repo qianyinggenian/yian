@@ -9,28 +9,28 @@
     <template>
       <div v-if="showType === 'list'" class="list-container">
         <div class="list-file-item" :class="`list-${direction}`"
-            v-for="(item, idx) in uploadList"
-              :key="idx">
+             v-for="(item, idx) in uploadList"
+             :key="idx">
           <listView
               ref="listViewRef"
               :item="item"
               @remove="(val) =>handleRemove(val,idx)"
               @click="(val) =>handleClickFile(val, idx)"
               @download="(val) =>downloadFile(val)"
-            />
+          />
         </div>
       </div>
       <div v-else class="grid-container">
         <div class="grid-file-item"
-            v-for="(item, idx) in uploadList"
-            :key="idx">
+             v-for="(item, idx) in uploadList"
+             :key="idx">
           <cardView
               ref="cardViewRef"
               :item="item"
               @remove="(val) =>handleRemove(val,idx)"
               @click="(val) =>handleClickFile(val, idx)"
               @download="(val) =>downloadFile(val)"
-            />
+          />
         </div>
       </div>
     </template>
@@ -74,6 +74,7 @@ import previewExcel from './previewExcel.vue';
 import previewImage from './previewImage.vue';
 import cardView from './cardView.vue';
 import { getFileExtension, generateRandomNumbers } from '@/utils/util';
+
 export default {
   components: {
     cardView,
@@ -95,8 +96,8 @@ export default {
       excelVisible: false,
       imageVisible: false,
       previewUrl: '',
-      chunkSize: 5 * 1024 * 1024, // 分片大小5MB
-      maxNormalSize: 50 * 1024 * 1024 // 50MB 分界线
+      chunkSize: 5 * 1024 * 1024,
+      maxNormalSize: 50 * 1024 * 1024
     };
   },
   props: {
@@ -104,7 +105,6 @@ export default {
       type: String,
       default: ''
     },
-    /* 桶名 */
     bucket: {
       type: String,
       default: 'yian'
@@ -117,7 +117,6 @@ export default {
       type: String,
       default: 'list'
     },
-    /* showType为list时生效，可取值为：horizontal、vertical */
     direction: {
       type: String,
       default: 'horizontal'
@@ -133,12 +132,21 @@ export default {
     accept: {
       type: String,
       default: '*'
+    },
+    /* maxCount值为0时不限制文件数，其他值时为可上传文件的最大数量 */
+    maxCount: {
+      type: Number,
+      default: 2
+    },
+    /* deleteType: 0-硬删除，1-软删除 */
+    deleteType: {
+      type: String,
+      default: '0'
     }
   },
   watch: {
     value: {
       handler (val) {
-        // 情况 1: 父组件有值，且与当前内部值不同 -> 同步父组件的值
         if (val && val !== this.attachmentId) {
           this.attachmentId = val;
           this.getFileList();
@@ -146,9 +154,6 @@ export default {
           const newId = generateRandomNumbers();
           this.attachmentId = newId;
           this.$emit('input', newId);
-        } else {
-          // 可选：调试用，生产环境建议删除
-          // console.log('值未变化或无需操作', { val, current: this.attachmentId });
         }
       },
       immediate: true
@@ -159,7 +164,10 @@ export default {
   },
   methods: {
     async getFileList () {
-      const { code, data } = await uploadApi.listByAttachment({
+      const {
+        code,
+        data
+      } = await uploadApi.listByAttachment({
         attachmentId: this.attachmentId
       });
       if (code === this.$constants.code.OK) {
@@ -170,18 +178,57 @@ export default {
       this.$refs.uploadBtn.value = '';
       this.$refs.uploadBtn.click();
     },
-    // 选择文件
+
+    // ====================== 修复：选择文件只触发一次 ======================
     handleFileChange (e) {
       const files = e.target.files;
       if (!files.length) return;
 
-      for (let i = 0; i < files.length; i++) {
-        this.createTask(files[i]);
+      let selectedFiles;
+      if (this.maxCount === 0) {
+        console.log('files', files);
+        selectedFiles = Array.from(files);
+      } else {
+        const alreadyCount = this.uploadList.length;
+        const canAdd = this.maxCount - alreadyCount;
+        if (canAdd <= 0) {
+          this.$message.warning(`最多只能上传 ${this.maxCount} 个文件`);
+          e.target.value = '';
+          return;
+        }
+        selectedFiles = Array.from(files).slice(0, canAdd);
       }
+      this.batchUpload(selectedFiles);
       e.target.value = '';
     },
 
-    // 创建上传任务（自动判断大小）
+    // ====================== 批量上传（只调用一次接口） ======================
+    async batchUpload (files) {
+      try {
+        const formData = new FormData();
+        files.forEach(file => {
+          formData.append('files', file);
+        });
+        formData.append('attachmentId', this.attachmentId);
+        formData.append('bucketName', this.bucket);
+
+        const res = await uploadApi.uploadBatch(formData);
+        if (res.code === 200) {
+          this.$message.success('上传成功');
+          this.$nextTick(() => {
+            this.getFileList();
+          });
+          this.$emit('success');
+        } else {
+          this.$message.error(res.msg || '上传失败');
+        }
+      } catch (err) {
+        console.error(err);
+        this.$message.error('上传失败');
+      }
+    },
+
+    // 以下原有逻辑保留，不影响
     createTask (file) {
       const fileId = file.name + '-' + file.size + '-' + file.lastModified;
       const isBigFile = file.size > this.maxNormalSize;
@@ -196,18 +243,14 @@ export default {
         totalChunks: isBigFile ? Math.ceil(file.size / this.chunkSize) : 1,
         paused: false,
         finalFileName: '',
-        mode: isBigFile ? 'chunk' : 'normal' // 模式：chunk / normal
+        mode: isBigFile ? 'chunk' : 'normal'
       };
-      // this.uploadList.push(task);
-      // 根据大小选择上传方式
       if (isBigFile) {
-        this.startChunkUpload(task); // 分片
+        this.startChunkUpload(task);
       } else {
-        this.startNormalUpload(task); // 普通
+        this.startNormalUpload(task);
       }
     },
-
-    // =============== 普通上传（≤50MB） ===============
     async startNormalUpload (task) {
       try {
         const fileData = new FormData();
@@ -231,8 +274,6 @@ export default {
         console.error('普通上传失败', err);
       }
     },
-
-    // =============== 分片上传（>50MB） ===============
     async startChunkUpload (task) {
       const {
         file,
@@ -279,18 +320,13 @@ export default {
         }
       }
     },
-
-    // 暂停（仅分片）
     pause (task) {
       task.paused = true;
     },
-
-    // 恢复（仅分片）
     resume (task) {
       task.paused = false;
       this.startChunkUpload(task);
     },
-
     handleRemove (item, index) {
       this.$confirm('确定删除吗？', '提示', {
         confirmButtonText: '确定',
@@ -298,7 +334,8 @@ export default {
         type: 'warning'
       }).then(async () => {
         const params = {
-          id: item.id
+          id: item.id,
+          deleteType: this.deleteType
         };
         const { code } = await uploadApi.deleteMinio(params);
         if (code === this.$constants.code.OK) {
@@ -319,7 +356,6 @@ export default {
         this.openPreview(item);
       }
     },
-
     async downloadFile (item) {
       try {
         const blob = await uploadApi.downloadFileApi({
@@ -329,7 +365,7 @@ export default {
         const a = document.createElement('a');
         const url = window.URL.createObjectURL(blob);
         a.href = url;
-        a.download = item.fileName; // 原始文件名
+        a.download = item.fileName;
         a.click();
         window.URL.revokeObjectURL(url);
         this.$message.success('下载成功');
@@ -348,7 +384,6 @@ export default {
     handleClosePreview () {
       this.reset();
     },
-    // 打开 PDF
     async openPreview (item) {
       const res = await uploadApi.getFilePreview({ id: item.id });
       if (res.code === 200) {
@@ -380,7 +415,8 @@ export default {
   }
 };
 </script>
-<style  lang="scss" scoped>
+
+<style lang="scss" scoped>
 .upload-box {
   .file-accept-tips {
     font-size: 12px;
@@ -388,12 +424,11 @@ export default {
     color: #ccc;
   }
 }
+
 .list-container {
   width: 100%;
   display: flex;
-  /* 允许自动换行 */
   flex-wrap: wrap;
-  /* 水平方向两个元素之间间隔 16px */
   gap: 16px;
   padding-top: 16px;
 
@@ -403,6 +438,7 @@ export default {
     border: 1px solid #409EFF;
     border-radius: 4px;
   }
+
   .list-horizontal {
     width: calc(33% - 8px);
   }
@@ -411,27 +447,18 @@ export default {
     width: 100%;
   }
 }
+
 .grid-container {
   padding-top: 16px;
   display: flex;
-  flex-wrap: wrap; /* 核心：允许换行 */
-
-  /* 方案 A：使用 gap (推荐，现代浏览器支持良好，代码最简洁) */
+  flex-wrap: wrap;
   gap: 16px;
 }
 
 .grid-file-item {
-  /* 固定宽高 */
   width: 120px;
   height: 120px;
-
-  /* 防止子元素溢出或变形 */
   flex-shrink: 0;
-  box-sizing: border-box; /* 确保 padding/border 包含在宽高内 */
-
-  /* 可选：美化样式 */
-  /* background: #f5f5f5; */
-  /* border-radius: 8px; */
-  /* overflow: hidden; */
+  box-sizing: border-box;
 }
 </style>
