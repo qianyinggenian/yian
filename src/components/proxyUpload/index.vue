@@ -216,6 +216,7 @@ export default {
             this.getFileList();
           });
           this.$emit('success');
+          this.$emit('input', this.attachmentId);
         } else {
           this.$message.error(res.msg || '上传失败');
         }
@@ -266,6 +267,7 @@ export default {
             this.getFileList();
           });
           this.$emit('success');
+          this.$emit('input', this.attachmentId);
         }
       } catch (err) {
         console.error('普通上传失败', err);
@@ -309,6 +311,7 @@ export default {
               this.$nextTick(() => {
                 this.getFileList();
               });
+              this.$emit('input', this.attachmentId);
               this.$emit('success');
             }
           }

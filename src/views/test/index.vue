@@ -86,7 +86,7 @@
       <button  class="btn type-5">按钮</button>
     </div>
     <div class="nav-btn"></div>
-    {{sessionId}}
+    <div style="color: red">{{sessionId}}</div>
     <fileView v-model="sessionId" direction="horizontal"></fileView>
   </div>
 </template>
