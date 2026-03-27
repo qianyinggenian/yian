@@ -7,10 +7,11 @@ import store from '@/store';
 let refreshSubscribers = [];
 
 // 【注意】这里是你的后端接口地址，不是 MinIO 地址！！
-const baseURL = 'http://localhost:9000/api';
-
+// const baseURL = 'http://localhost:9000/api';
+const developMentUrl = 'http://localhost:9000/api';
+const baseURL = process.env.NODE_ENV === 'development' ? developMentUrl : process.env.VUE_APP_BASE_URL;
 const service = axios.create({
-  baseURL,
+  baseURL: baseURL,
   timeout: 40000
 });
 

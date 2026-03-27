@@ -41,6 +41,7 @@ export default {
   },
   data () {
     return {
+      // authRoutes: config,
       authRoutes: [],
       collapse: false
     };
