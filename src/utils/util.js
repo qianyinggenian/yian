@@ -78,19 +78,35 @@ export function download (blob, filename = '新建文件.xlsx') {
   a.click();
   document.body.removeChild(a);
 }
+export function getFileExtension (filename) {
+  if (!filename) return '';
+
+  // 找到最后一个点的位置
+  const lastDotIndex = filename.lastIndexOf('.');
+
+  // 如果没有点，或者点在第一个字符之前（如 .gitignore），返回空字符串
+  if (lastDotIndex === -1 || lastDotIndex === 0) {
+    return '';
+  }
+
+  // 截取点之后的部分并转为小写（可选，方便比较）
+  return filename.slice(lastDotIndex + 1).toLowerCase();
+}
 /**
  * @Description 下载文件
  * @author qianyinggenian
+ * @param resultValue 二进制文件流
+ * @param filename 文件名
  * @date 2024/3/14
  */
-export function downloadFile (resultValue, filename = '新建文本文档', filetype = 'txt', type = 'text/plain') {
+export function downloadFile (resultValue, filename = '新建文本文档.txt') {
   if (resultValue) {
-    const blob = new Blob([resultValue], { type });
+    const fileType = getFileExtension(filename);
+    const blob = new Blob([resultValue], { type: getMimeType(fileType) });
     const downloadElement = document.createElement('a');
     const href = window.URL.createObjectURL(blob); // 创建下载的链接
-    const fileName = resultValue.headers && resultValue.headers.filename ? decodeURIComponent(resultValue.headers.filename) : `${filename}.${filetype}`;
     downloadElement.href = href;
-    downloadElement.download = fileName; // 下载后文件名
+    downloadElement.download = filename; // 下载后文件名
     document.body.appendChild(downloadElement);
     downloadElement.click(); // 点击下载
     document.body.removeChild(downloadElement); // 下载完成移除元素
@@ -98,6 +114,93 @@ export function downloadFile (resultValue, filename = '新建文本文档', file
   } else {
     this.$message.error('内容为空，不可保存');
   }
+}
+const mimeTypeMap = {
+  // --- 常用办公文档 (Office & PDF) ---
+  pdf: 'application/pdf',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  csv: 'text/csv',
+  rtf: 'application/rtf', // 富文本格式
+
+  // --- 图片格式 (Images) ---
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  svg: 'image/svg+xml',
+  webp: 'image/webp',
+  ico: 'image/x-icon',
+  tiff: 'image/tiff',
+  tif: 'image/tiff',
+
+  // --- 音视频格式 (Audio & Video) ---
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  mp4: 'video/mp4',
+  avi: 'video/x-msvideo',
+  mov: 'video/quicktime',
+  wmv: 'video/x-ms-wmv',
+  flv: 'video/x-flv',
+  webm: 'video/webm',
+  m4a: 'audio/mp4',
+
+  // --- 压缩包 (Archives) ---
+  zip: 'application/zip',
+  rar: 'application/x-rar-compressed',
+  '7z': 'application/x-7z-compressed',
+  tar: 'application/x-tar',
+  gz: 'application/gzip',
+
+  // --- 文本与代码 (Text & Code) ---
+  txt: 'text/plain',
+  html: 'text/html',
+  htm: 'text/html',
+  css: 'text/css',
+  js: 'application/javascript', // 或 text/javascript
+  json: 'application/json',
+  xml: 'application/xml', // 或 text/xml
+  md: 'text/markdown',
+  java: 'text/x-java-source',
+  py: 'text/x-python',
+  c: 'text/x-c',
+  cpp: 'text/x-c++src',
+  h: 'text/x-c',
+  yaml: 'application/x-yaml',
+  yml: 'application/x-yaml',
+
+  // --- 字体 (Fonts) ---
+  ttf: 'font/ttf',
+  otf: 'font/otf',
+  woff: 'font/woff',
+  woff2: 'font/woff2',
+  eot: 'application/vnd.ms-fontobject',
+
+  // --- 其他/特殊格式 ---
+  apk: 'application/vnd.android.package-archive',
+  exe: 'application/x-msdownload',
+  msi: 'application/x-msdownload',
+  dwg: 'application/acad', // CAD文件，有时也用 application/x-autocad
+  psd: 'image/vnd.adobe.photoshop',
+  ai: 'application/postscript',
+  eps: 'application/postscript',
+  jsonld: 'application/ld+json',
+  mjs: 'text/javascript',
+
+  // --- 默认兜底 ---
+  default: 'application/octet-stream'
+};
+
+// 辅助函数：根据后缀获取类型
+export function getMimeType (suffix) {
+  const key = suffix.toLowerCase();
+  return mimeTypeMap[key] || mimeTypeMap.default;
 }
 /**
  * @Description 生成随机数
@@ -420,18 +523,4 @@ function listToTree (list, rootId = 'root') {
   });
 
   return tree;
-}
-export function getFileExtension (filename) {
-  if (!filename) return '';
-
-  // 找到最后一个点的位置
-  const lastDotIndex = filename.lastIndexOf('.');
-
-  // 如果没有点，或者点在第一个字符之前（如 .gitignore），返回空字符串
-  if (lastDotIndex === -1 || lastDotIndex === 0) {
-    return '';
-  }
-
-  // 截取点之后的部分并转为小写（可选，方便比较）
-  return filename.slice(lastDotIndex + 1).toLowerCase();
 }

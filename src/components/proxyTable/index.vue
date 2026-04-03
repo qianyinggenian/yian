@@ -218,8 +218,7 @@
 <script>
 import tableColumn from './table-column/index.vue';
 import props from './props';
-import { copyText } from '@/utils/util';
-
+import { copyText, debounce } from '@/utils/util';
 export default {
   name: 'index',
   components: {
@@ -315,8 +314,18 @@ export default {
     }
   },
   mounted () {
+    this.handleResize();
+    window.addEventListener('resize', this.handleResize);
+  },
+  beforeDestroy () {
+    window.removeEventListener('resize', this.handleResize);
   },
   methods: {
+    handleResize: debounce((vm) => {
+      vm.$nextTick(() => {
+        vm.$refs.table.doLayout();
+      });
+    }, 100),
     /**
      * @Description 点击表格顶部功能按钮触发
      * @author qianyinggenian

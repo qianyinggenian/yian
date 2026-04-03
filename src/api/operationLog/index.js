@@ -12,5 +12,11 @@ export default {
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  exportExcel: (params) => download('/sys/operLog/exportExcel', params)
+  exportExcel: (params) => download('/sys/operLog/exportExcel', params),
+  /**
+   * @Description 导出
+   * @author qianyinggenian
+   * @date 2023/9/22
+   */
+  exportPdf: (params) => download('/sys/operLog/exportPdf', params)
 };

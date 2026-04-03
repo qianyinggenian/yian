@@ -20,6 +20,7 @@
           @current-change="onCurrentChange"
           @search="handleSearch"
           @export="handleExport"
+          @exportPdf="handleExportPdf"
           :isShowOperations="false"
           :showCheckbox="false"
       >
@@ -59,7 +60,11 @@ export default {
       operations: [
         {
           value: 'export',
-          label: '导出'
+          label: '导出excel'
+        },
+        {
+          value: 'exportPdf',
+          label: '导出pdf'
         }
       ],
       columns: [
@@ -177,7 +182,25 @@ export default {
         direction: 'DESC'
       };
       api.exportExcel(params).then(res => {
-        downloadFile(res, '操作日志', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        const { data, headers } = res;
+        const { filename = '操作日志.pdf' } = headers;
+        const name = decodeURIComponent(filename);
+        downloadFile(data, name);
+      });
+    },
+    handleExportPdf () {
+      const params = {
+        searchValue: this.search,
+        pageNum: this.pageNum,
+        pageSize: this.pageSize,
+        sort: 'createDate',
+        direction: 'DESC'
+      };
+      api.exportPdf(params).then(res => {
+        const { data, headers } = res;
+        const { filename1 = '操作日志.pdf' } = headers;
+        const name = decodeURIComponent(filename1);
+        downloadFile(data, name);
       });
     }
   }
