@@ -74,6 +74,7 @@ import previewExcel from './previewExcel.vue';
 import previewImage from './previewImage.vue';
 import cardView from './cardView.vue';
 import { getFileExtension, generateRandomNumbers } from '@/utils/util';
+import { Base64 } from 'js-base64';
 
 export default {
   components: {
@@ -136,7 +137,7 @@ export default {
     /* maxCount值为0时不限制文件数，其他值时为可上传文件的最大数量 */
     maxCount: {
       type: Number,
-      default: 2
+      default: 0
     },
     /* deleteType: 0-硬删除，1-软删除 */
     deleteType: {
@@ -388,7 +389,8 @@ export default {
       const res = await uploadApi.getFilePreview({ id: item.id });
       if (res.code === 200) {
         this.previewUrl = res.url;
-
+        const encodedUrl = Base64.encode(this.previewUrl);
+        window.open('http://175.178.169.189:8012/onlinePreview?url=' + encodedUrl);
         if (['pdf'].includes(item.type)) {
           this.pdfVisible = true;
           this.$nextTick(() => {

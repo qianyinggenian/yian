@@ -16,6 +16,16 @@ export function get (url, params = {}, config = {}) {
   });
 }
 
+export function download (url, params = {}, method = 'post', config = {}) {
+  return service({
+    method: method,
+    url,
+    params,
+    ...config,
+    responseType: 'blob'
+  });
+}
+
 /**
  * POST JSON 请求
  */

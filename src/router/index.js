@@ -55,6 +55,7 @@ const layoutMenu = [
   }
 ];
 const router = new VueRouter({
+  mode: 'history',
   routes
 });
 // ... 前面的 import 语句保持不变 ...

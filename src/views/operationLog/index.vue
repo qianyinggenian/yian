@@ -19,6 +19,7 @@
           @size-change="onSizeChange"
           @current-change="onCurrentChange"
           @search="handleSearch"
+          @export="handleExport"
           :isShowOperations="false"
           :showCheckbox="false"
       >
@@ -37,7 +38,7 @@
 import api from '@/api/operationLog';
 import proxyTable from '@/components/proxyTable/index.vue';
 import tableMixin from '@/common/mixin/tableMixin';
-import { getMatchedNames } from '@/utils/util';
+import { downloadFile, getMatchedNames } from '@/utils/util';
 // , sortUpDate
 export default {
   name: 'index',
@@ -55,7 +56,12 @@ export default {
       search: '',
       userStatusList: [],
       tableBtns: [],
-      operations: [],
+      operations: [
+        {
+          value: 'export',
+          label: '导出'
+        }
+      ],
       columns: [
         {
           prop: 'title',
@@ -161,6 +167,18 @@ export default {
         this.$message.error(message);
       }
       this.loading = false;
+    },
+    handleExport () {
+      const params = {
+        searchValue: this.search,
+        pageNum: this.pageNum,
+        pageSize: this.pageSize,
+        sort: 'createDate',
+        direction: 'DESC'
+      };
+      api.exportExcel(params).then(res => {
+        downloadFile(res, '操作日志', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      });
     }
   }
 };

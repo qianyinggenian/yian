@@ -60,8 +60,8 @@ export default {
       resultValue: '',
       typeValue: 'txt',
       ul: '',
-      templateM3u8: '/yian/static/template/demo.m3u8',
-      templateTxt: '/yian/static/template/demo.txt',
+      templateM3u8: '/static/template/demo.m3u8',
+      templateTxt: '/static/template/demo.txt',
       sourceObj: {
         txt: 'txt格式源',
         m3u8: 'm3u8格式源',

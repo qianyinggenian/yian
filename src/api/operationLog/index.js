@@ -1,4 +1,4 @@
-import { postForm } from '@/common/js/httpMethods';
+import { download, postForm } from '@/common/js/httpMethods';
 
 export default {
   /**
@@ -6,5 +6,11 @@ export default {
    * @author qianyinggenian
    * @date 2023/9/22
    */
-  listJson: (params) => postForm('/sys/operLog/listJson', params)
+  listJson: (params) => postForm('/sys/operLog/listJson', params),
+  /**
+   * @Description 导出
+   * @author qianyinggenian
+   * @date 2023/9/22
+   */
+  exportExcel: (params) => download('/sys/operLog/exportExcel', params)
 };

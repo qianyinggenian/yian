@@ -55,7 +55,14 @@ service.interceptors.request.use(config => {
 
 // ==================== 响应拦截器 ====================
 service.interceptors.response.use(
-  response => response.data,
+  response => {
+    // 如果是下载请求，返回完整 response，否则返回 data
+    if (response.config.responseType && response.config.responseType.toLowerCase() === 'blob') {
+      return response; // 👈 下载请求，返回完整响应
+    }
+    // 普通请求，保持原来逻辑
+    return response.data;
+  },
   async error => {
     const { config, response } = error;
     if (!config) return Promise.reject(error);

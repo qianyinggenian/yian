@@ -79,17 +79,18 @@ export function download (blob, filename = '新建文件.xlsx') {
   document.body.removeChild(a);
 }
 /**
- * @Description 下载txt
+ * @Description 下载文件
  * @author qianyinggenian
  * @date 2024/3/14
  */
-export function downloadFile (resultValue, filename = '新建文本文档', filetype = 'txt') {
+export function downloadFile (resultValue, filename = '新建文本文档', filetype = 'txt', type = 'text/plain') {
   if (resultValue) {
-    const blob = new Blob([resultValue], { type: 'text/plain' });
+    const blob = new Blob([resultValue], { type });
     const downloadElement = document.createElement('a');
     const href = window.URL.createObjectURL(blob); // 创建下载的链接
+    const fileName = resultValue.headers && resultValue.headers.filename ? decodeURIComponent(resultValue.headers.filename) : `${filename}.${filetype}`;
     downloadElement.href = href;
-    downloadElement.download = `${filename}.${filetype}`; // 下载后文件名
+    downloadElement.download = fileName; // 下载后文件名
     document.body.appendChild(downloadElement);
     downloadElement.click(); // 点击下载
     document.body.removeChild(downloadElement); // 下载完成移除元素
