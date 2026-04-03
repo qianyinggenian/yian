@@ -20,6 +20,7 @@
           @current-change="onCurrentChange"
           @search="handleSearch"
           @export="handleExport"
+          @useTemplateExport="handleUseTemplateExport"
           @exportPdf="handleExportPdf"
           :isShowOperations="false"
           :showCheckbox="false"
@@ -65,6 +66,10 @@ export default {
         {
           value: 'exportPdf',
           label: '导出pdf'
+        },
+        {
+          value: 'useTemplateExport',
+          label: '使用模版导出Excel'
         }
       ],
       columns: [
@@ -182,6 +187,21 @@ export default {
         direction: 'DESC'
       };
       api.exportExcel(params).then(res => {
+        const { data, headers } = res;
+        const { filename = '操作日志.xlsx' } = headers;
+        const name = decodeURIComponent(filename);
+        downloadFile(data, name);
+      });
+    },
+    handleUseTemplateExport () {
+      const params = {
+        searchValue: this.search,
+        pageNum: this.pageNum,
+        pageSize: this.pageSize,
+        sort: 'createDate',
+        direction: 'DESC'
+      };
+      api.templateExportExcel(params).then(res => {
         const { data, headers } = res;
         const { filename = '操作日志.pdf' } = headers;
         const name = decodeURIComponent(filename);
