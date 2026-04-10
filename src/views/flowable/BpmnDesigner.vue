@@ -14,7 +14,6 @@
           :on-change="handleOnchangeFile"
           :on-remove="handleRemove"
           :before-remove="beforeRemove"
-          accept=".bpmn"
       >
       <el-button type="danger" size="mini">导入</el-button>
       </el-upload>
@@ -33,6 +32,8 @@ import 'bpmn-js/dist/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
 import flowableApi from '@/api/flowable';
 
+import Translate from './Translate';
+
 export default {
   name: 'index',
   data () {
@@ -50,7 +51,8 @@ export default {
     this.containerEl = document.getElementById('container');
     this.bpmnModeler = new BpmnModeler({
       container: this.containerEl,
-      moddleExtensions: { camunda: camundaExtension }
+      moddleExtensions: { camunda: camundaExtension },
+      additionalModules: [Translate]
     });
     this.create();
   },
@@ -80,17 +82,24 @@ export default {
     },
     async saveModel () {
       try {
-        const { xml } = await this.bpmnModeler.saveXML({ format: true });
-        const params = { modelName: this.modelName, modelKey: this.modelKey, bpmnXml: xml };
+        // const { xml } = await this.bpmnModeler.saveXML({ format: true });
+        const finalXml = await this.getBpmnXml();
+        const params = { modelName: this.modelName, modelKey: this.modelKey, bpmnXml: finalXml };
         const res = await flowableApi.saveModel(params);
-        console.log('res', res);
-        this.modelId = res.data.id;
-        this.$message.success('保存成功');
+        const { code, data } = res;
+        if (code === this.$constants.code.OK) {
+          console.log('data', data);
+          this.modelId = data.id;
+          this.$message.success('保存成功');
+        }
       } catch (e) {
         this.$message.error('保存失败');
       }
     },
-
+    async getBpmnXml () {
+      const { xml } = await this.bpmnModeler.saveXML({ format: true });
+      return xml.replace(/isExecutable="false"/g, 'isExecutable="true"');
+    },
     async deployModel () {
       if (!this.modelId) return this.$message.warning('请先保存');
       try {
@@ -103,13 +112,15 @@ export default {
     // 修复下载：空流程禁止下载
     async handleDownload () {
       try {
-        const { xml } = await this.bpmnModeler.saveXML({ format: true });
-        const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+        // const { xml } = await this.bpmnModeler.saveXML({ format: true });
+        const finalXml = await this.getBpmnXml();
+        const blob = new Blob([finalXml], { type: 'application/xml;charset=utf-8' });
         const url = URL.createObjectURL(blob);
 
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'diagram.bpmn';
+        // a.download = 'diagram.bpmn';
+        a.download = 'diagram.xml';
         a.click();
 
         URL.revokeObjectURL(url);

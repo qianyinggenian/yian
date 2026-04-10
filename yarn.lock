@@ -2657,6 +2657,11 @@ boolbase@^1.0.0:
   resolved "https://registry.npmmirror.com/boolbase/-/boolbase-1.0.0.tgz#68dff5fbe60c51eb37725ea9e3ed310dcc1e776e"
   integrity sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==
 
+bpmn-js-i18n-zh@^1.3.0:
+  version "1.3.0"
+  resolved "http://192.1.80.107:8081/repository/npm_group/bpmn-js-i18n-zh/-/bpmn-js-i18n-zh-1.3.0.tgz#619de18b06852c6e61aa0c7ea12f750bb83942f7"
+  integrity sha512-WT+xCjR8xE+xDM7heM9Gem5oGf1hTZIndPnaROhQPiDgGqFb2nn6yDL+meoH5OK83FswhmF7cFrQIulDuPrr/A==
+
 bpmn-js@^18.14.0:
   version "18.14.0"
   resolved "http://192.1.80.107:8081/repository/npm_group/bpmn-js/-/bpmn-js-18.14.0.tgz#4c5a01afa40e4b083206151104da631ad52409a5"
