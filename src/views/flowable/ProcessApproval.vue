@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="apply-container">
     <h3>发起流程申请</h3>
     <el-form :model="apply" label-width="100px">
       <el-form-item label="申请人">
@@ -63,3 +63,9 @@ export default {
   }
 };
 </script>
+<style lang="scss" scoped>
+.apply-container {
+  padding: 20px;
+  background: black;
+}
+</style>

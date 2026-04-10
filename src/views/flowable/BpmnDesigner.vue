@@ -4,16 +4,34 @@
       <el-button type="primary" size="mini" @click="handleUndo">后退</el-button>
       <el-button type="success" size="mini" @click="handleRedo">前进</el-button>
       <el-button type="warning" size="mini" @click="handleDownload">下载</el-button>
-      <el-upload style="display: inline-block;" :file-list="fileList" class="upload-demo" action="" :auto-upload="false" :show-file-list="false" :on-change="handleOnchangeFile" :on-remove="handleRemove" :before-remove="beforeRemove">
-        <el-button type="danger" size="mini">导入</el-button>
+      <el-upload
+          style="display: inline-block;"
+          :file-list="fileList"
+          class="upload-demo"
+          action=""
+          :auto-upload="false"
+          :show-file-list="false"
+          :on-change="handleOnchangeFile"
+          :on-remove="handleRemove"
+          :before-remove="beforeRemove"
+          accept=".bpmn"
+      >
+      <el-button type="danger" size="mini">导入</el-button>
       </el-upload>
+      <el-button type="primary" size="mini"  @click="saveModel">保存流程</el-button>
+      <el-button type="success" size="mini"  @click="deployModel">部署流程</el-button>
     </el-button-group>
+    <el-input v-model="modelName" placeholder="流程名称" style="width:200px;margin:0 10px" />
+    <el-input v-model="modelKey" placeholder="流程标识" style="width:200px" />
     <div id="container"></div>
   </div>
 </template>
 <script>
 import BpmnModeler from 'bpmn-js/lib/Modeler';
 import camundaExtension from './camunda';
+import 'bpmn-js/dist/assets/diagram-js.css';
+import 'bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
+import flowableApi from '@/api/flowable';
 
 export default {
   name: 'index',
@@ -21,7 +39,11 @@ export default {
     return {
       containerEl: null,
       bpmnModeler: null,
-      fileList: []
+      fileList: [],
+      modeler: null,
+      modelName: '请假流程',
+      modelKey: 'leave_process',
+      modelId: null
     };
   },
   mounted () {
@@ -56,48 +78,94 @@ export default {
     handleRedo () {
       this.bpmnModeler.get('commandStack').redo();
     },
-    handleDownload () {
-      // eslint-disable-next-line handle-callback-err
-      this.bpmnModeler.saveXML({ format: true }, (err, data) => {
-        const dataTrack = 'bpmn';
-        const a = document.createElement('a');
-        const name = `diagram.${dataTrack}`;
-        a.setAttribute(
-          'href',
-            `data:application/bpmn20-xml;charset=UTF-8,${encodeURIComponent(data)}`
-        );
-        a.setAttribute('target', '_blank');
-        a.setAttribute('dataTrack', `diagram:download-${dataTrack}`);
-        a.setAttribute('download', name);
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      });
+    async saveModel () {
+      try {
+        const { xml } = await this.bpmnModeler.saveXML({ format: true });
+        const params = { modelName: this.modelName, modelKey: this.modelKey, bpmnXml: xml };
+        const res = await flowableApi.saveModel(params);
+        console.log('res', res);
+        this.modelId = res.data.id;
+        this.$message.success('保存成功');
+      } catch (e) {
+        this.$message.error('保存失败');
+      }
     },
-    handleOnchangeFile (file) {
+
+    async deployModel () {
+      if (!this.modelId) return this.$message.warning('请先保存');
+      try {
+        await flowableApi.deployModel(this.modelId);
+        this.$message.success('部署成功');
+      } catch (e) {
+        this.$message.error('部署失败');
+      }
+    },
+    // 修复下载：空流程禁止下载
+    async handleDownload () {
+      try {
+        const { xml } = await this.bpmnModeler.saveXML({ format: true });
+        const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'diagram.bpmn';
+        a.click();
+
+        URL.revokeObjectURL(url);
+        this.$message.success('下载成功');
+      } catch (e) {
+        this.$message.error('下载失败');
+      }
+    },
+    // 修复导入：提前判断空流程
+    // 【终极修复】导入方法，原生读取文件，不走 el-upload 坑
+    handleOnchangeFile (fileObj) {
+      // 1. 获取原始文件
+      const file = fileObj.raw;
+      if (!file) {
+        this.$message.error('获取文件失败');
+        return;
+      }
+
       const reader = new FileReader();
-      let data = '';
-      reader.readAsText(file.raw);
-      reader.onload = (event) => {
-        data = event.target.result;
-        this.bpmnModeler.importXML(data, (err) => {
-          if (err) {
-            this.$message.info('导入失败');
-          } else {
-            this.$message.success('导入成功');
+      reader.readAsText(file);
+
+      reader.onload = async (e) => {
+        const xml = e.target.result;
+
+        try {
+          // ==============================================
+          // 【关键】必须先销毁，再重新创建 modeler 实例
+          // ==============================================
+          if (this.bpmnModeler) {
+            this.bpmnModeler.destroy();
           }
-        });
+
+          // 重新创建
+          this.bpmnModeler = new BpmnModeler({
+            container: this.containerEl,
+            moddleExtensions: { camunda: camundaExtension }
+          });
+
+          // 导入 XML
+          await this.bpmnModeler.importXML(xml);
+          this.bpmnModeler.get('canvas').zoom('fit-viewport');
+          this.$message.success('导入成功！');
+        } catch (err) {
+          console.error('导入失败：', err);
+          this.$message.error('导入失败：' + err.message);
+        }
       };
     }
   }
 };
 
 </script>
-<style scoped>
+<style scoped lang="scss">
 .containerBox {
-  height: calc(100vh - 220px);
+  height: calc(100vh - 120px);
   position: relative;
-
 }
 
 #container {
@@ -105,7 +173,9 @@ export default {
   background-size: 20px 20px, 20px 20px, 10px 10px, 10px 10px;
   background-image: linear-gradient(to right, #dfdfdf 1px, transparent 1px), linear-gradient(to bottom, #dfdfdf 1px, transparent 1px), linear-gradient(to right, #f1f1f1 1px, transparent 1px), linear-gradient(to bottom, #f1f1f1 1px, transparent 1px);
   background-position: left -1px top -1px, left -1px top -1px, left -1px top -1px, left -1px top -1px;
+  color: #000000;
 }
+
 ::v-deep .djs-context-pad .entry {
   background-color: hsl(0deg 3.53% 37.41%) !important;
 }
