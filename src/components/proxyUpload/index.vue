@@ -143,6 +143,10 @@ export default {
     deleteType: {
       type: String,
       default: '0'
+    },
+    useKKFilePreview: {
+      type: Boolean,
+      default: false
     }
   },
   watch: {
@@ -352,9 +356,13 @@ export default {
       });
     },
     handleClickFile (item, index) {
-      this.fileName = item.fileName;
-      if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'png', 'jpeg'].includes(item.type)) {
-        this.openPreview(item);
+      if (this.useKKFilePreview) {
+        this.openPreview(item, true);
+      } else {
+        this.fileName = item.fileName;
+        if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'png', 'jpeg'].includes(item.type)) {
+          this.openPreview(item, false);
+        }
       }
     },
     async downloadFile (item) {
@@ -385,32 +393,35 @@ export default {
     handleClosePreview () {
       this.reset();
     },
-    async openPreview (item) {
+    async openPreview (item, isKKFilePreview = false) {
       const res = await uploadApi.getFilePreview({ id: item.id });
       if (res.code === 200) {
         this.previewUrl = res.url;
-        const encodedUrl = Base64.encode(this.previewUrl);
-        window.open('http://175.178.169.189:8012/onlinePreview?url=' + encodedUrl);
-        if (['pdf'].includes(item.type)) {
-          this.pdfVisible = true;
-          this.$nextTick(() => {
-            this.$refs.pdfModal.setUrl();
-          });
-        } else if (['doc', 'docx'].includes(item.type)) {
-          this.docxVisible = true;
-          this.$nextTick(() => {
-            this.$refs.docxModal.setUrl();
-          });
-        } else if (['xls', 'xlsx'].includes(item.type)) {
-          this.excelVisible = true;
-          this.$nextTick(() => {
-            this.$refs.excelModal.setUrl();
-          });
-        } else if (['jpg', 'png', 'jpeg'].includes(item.type)) {
-          this.imageVisible = true;
-          this.$nextTick(() => {
-            this.$refs.imageModal.setUrl();
-          });
+        if (isKKFilePreview) {
+          const encodedUrl = Base64.encode(this.previewUrl);
+          window.open('http://175.178.169.189:8012/onlinePreview?url=' + encodedUrl);
+        } else {
+          if (['pdf'].includes(item.type)) {
+            this.pdfVisible = true;
+            this.$nextTick(() => {
+              this.$refs.pdfModal.setUrl();
+            });
+          } else if (['doc', 'docx'].includes(item.type)) {
+            this.docxVisible = true;
+            this.$nextTick(() => {
+              this.$refs.docxModal.setUrl();
+            });
+          } else if (['xls', 'xlsx'].includes(item.type)) {
+            this.excelVisible = true;
+            this.$nextTick(() => {
+              this.$refs.excelModal.setUrl();
+            });
+          } else if (['jpg', 'png', 'jpeg'].includes(item.type)) {
+            this.imageVisible = true;
+            this.$nextTick(() => {
+              this.$refs.imageModal.setUrl();
+            });
+          }
         }
       }
     }

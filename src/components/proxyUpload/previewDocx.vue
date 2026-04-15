@@ -61,37 +61,5 @@ export default {
 };
 </script>
 
-<style scoped>
-.word-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.8);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.word-box {
-  width: 90%;
-  height: 90%;
-  background: #fff;
-  position: relative;
-}
-.close {
-  position: absolute;
-  right: -15px;
-  top: -15px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: red;
-  color: #fff;
-  font-size: 20px;
-  border: none;
-  cursor: pointer;
-  z-index: 10;
-}
+<style scoped lang="scss">
 </style>

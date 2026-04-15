@@ -1,5 +1,5 @@
 <template>
-  <div class="container">
+  <div class="container" id="printJS-form">
     <embed id="RoutonReader" type="application/mozilla-npruntime-scriptable-plugin" width="1" height="1" />
     <p>测试</p>
     <p>测试</p>
@@ -85,6 +85,7 @@
       <button disabled class="btn type-4">按钮</button>
       <button  class="btn type-5">按钮</button>
     </div>
+    <el-button @click="handlePrint">printJS</el-button>
     <div class="nav-btn"></div>
     <div style="color: red">{{sessionId}}</div>
     <fileView v-model="sessionId" direction="horizontal"></fileView>
@@ -98,6 +99,8 @@ import navTabs from '../layout/navbar/index1.vue';
 import axios from 'axios';
 import tMap from './tMap.vue';
 import fileView from '@/components/proxyUpload/index.vue';
+import printJS from 'print-js';
+
 // import imgURL from '../imageWatermark/img/bj.jpg';
 export default {
   name: 'index',
@@ -112,7 +115,8 @@ export default {
     return {
       sessionId: 'da8afe2c-3ed9-469f-a9bc-82ea57f87a33',
       isShowTMap: false,
-      href: 'http://localhost:8888/yian/img/45.jpg',
+      // href: 'http://localhost:9000/yian/img/45.jpg',
+      href: 'http://175.178.169.189:19000/yian/e3a9e143-9e5e-4b10-be99-6a6bc7c3b172.docx?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minio%2F20260415%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260415T033047Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=37b7001d010a978721918e99e7cba606a43eb22459a741593be50834d2315197',
       logoUrl: require('@/assets/45.jpg'),
       inputValue: '测试测试',
       value1: '选项2',
@@ -213,6 +217,9 @@ export default {
     this.setDefaultExpandedKeys();
   },
   methods: {
+    handlePrint () {
+      printJS('printJS-form', 'html');
+    },
     setDefaultExpandedKeys () {
       const keys = [];
       this.data.forEach(item => {
