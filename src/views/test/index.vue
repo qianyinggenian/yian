@@ -88,7 +88,7 @@
     <el-button @click="handlePrint">printJS</el-button>
     <div class="nav-btn"></div>
     <img src="/static/logo/浅影歌年14.png" alt="" height="250" width="250">
-    <img src="/static/logo/浅影歌年7.png" alt="" height="250" width="250">
+    <img src="/static/logo/浅影歌年4.png" alt="" height="250" width="250">
     <div style="color: red">{{sessionId}}</div>
     <fileView v-model="sessionId" direction="horizontal"></fileView>
   </div>

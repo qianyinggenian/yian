@@ -17,7 +17,7 @@ export default {
     isGreyOut: sessionStorage.getItem('isGreyOut') || '0',
     // logo url
     // logoUrl: require('@/assets/小猫6.png'),
-    logoUrl: '/static/logo/浅影歌年14.png',
+    logoUrl: '/static/logo/浅影歌年6.png',
     // 头像url
     avatarUrl: require('@/assets/45.jpg'),
     publicKey: sessionStorage.getItem('publicKey') || ''
