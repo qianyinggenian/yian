@@ -16,7 +16,8 @@ export default {
     // 网站是否置灰， 1-是，0-否
     isGreyOut: sessionStorage.getItem('isGreyOut') || '0',
     // logo url
-    logoUrl: require('@/assets/小猫6.png'),
+    // logoUrl: require('@/assets/小猫6.png'),
+    logoUrl: '/static/logo/浅影歌年14.png',
     // 头像url
     avatarUrl: require('@/assets/45.jpg'),
     publicKey: sessionStorage.getItem('publicKey') || ''
