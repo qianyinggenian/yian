@@ -3,11 +3,11 @@
 
 import proxyDialog from '@/components/proxyDialog/index.vue';
 import api from '@/api/role';
-import proxySelect from '@/components/proxySelect/index.vue';
+// import proxySelect from '@/components/proxySelect/index.vue';
 import { yesOrNo } from '@/common/data/dictionaryData';
 export default {
   name: 'index',
-  components: { proxySelect, proxyDialog },
+  components: { proxyDialog },
   data () {
     return {
       yesOrNo,

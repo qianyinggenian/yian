@@ -30,7 +30,7 @@ import BpmnModeler from 'bpmn-js/lib/Modeler';
 import camundaExtension from './camunda';
 import 'bpmn-js/dist/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
-import flowableApi from '@/api/flowable';
+import flowableApi from '@/api/flowable/definition';
 
 import Translate from './Translate';
 
@@ -184,10 +184,12 @@ export default {
   background-size: 20px 20px, 20px 20px, 10px 10px, 10px 10px;
   background-image: linear-gradient(to right, #dfdfdf 1px, transparent 1px), linear-gradient(to bottom, #dfdfdf 1px, transparent 1px), linear-gradient(to right, #f1f1f1 1px, transparent 1px), linear-gradient(to bottom, #f1f1f1 1px, transparent 1px);
   background-position: left -1px top -1px, left -1px top -1px, left -1px top -1px, left -1px top -1px;
-  color: #000000;
+  //color: #000000;
+  color: #40e513;
 }
 
 ::v-deep .djs-context-pad .entry {
-  background-color: hsl(0deg 3.53% 37.41%) !important;
+  //background-color: hsl(0deg 3.53% 37.41%) !important;
+  background-color: hsl(0, 93%, 46%) !important;
 }
 </style>

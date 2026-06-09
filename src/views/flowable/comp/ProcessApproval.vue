@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import flowableApi from '@/api/flowable';
+import flowableApi from '@/api/flowable/definition';
 export default {
   data () {
     return {
