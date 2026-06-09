@@ -219,14 +219,11 @@ export default {
   position: relative;
 }
 #container {
-  height: 100%;
+  height: calc(100% - 50px);
   background-size: 20px 20px, 20px 20px, 10px 10px, 10px 10px;
-  background-image:
-      linear-gradient(to right, #dfdfdf 1px, transparent 1px),
-      linear-gradient(to bottom, #dfdfdf 1px, transparent 1px),
-      linear-gradient(to right, #f1f1f1 1px, transparent 1px),
-      linear-gradient(to bottom, #f1f1f1 1px, transparent 1px);
-  background-position: left -1px top -1px;
+  background-image: linear-gradient(to right, #dfdfdf 1px, transparent 1px), linear-gradient(to bottom, #dfdfdf 1px, transparent 1px), linear-gradient(to right, #f1f1f1 1px, transparent 1px), linear-gradient(to bottom, #f1f1f1 1px, transparent 1px);
+  background-position: left -1px top -1px, left -1px top -1px, left -1px top -1px, left -1px top -1px;
+  color: #000000;
 }
 ::v-deep .djs-context-pad .entry {
   background-color: #555 !important;
