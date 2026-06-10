@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:flowable="http://flowable.org/bpmn" targetNamespace="http://www.flowable.org/processdef" exporter="Flowable Open Source Modeler" exporterVersion="6.8.0">
+  <process id="BargainingResult" name="初始化" isExecutable="true">
+    <documentation>初始化</documentation>
+    <startEvent id="sid-F47DF416-2443-4B85-973F-DE22F5472863" name="开始" flowable:formFieldValidation="true" />
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_BargainingResult">
+    <bpmndi:BPMNPlane id="BPMNPlane_BargainingResult" bpmnElement="BargainingResult">
+      <bpmndi:BPMNShape id="BPMNShape_sid-F47DF416-2443-4B85-973F-DE22F5472863" bpmnElement="sid-F47DF416-2443-4B85-973F-DE22F5472863">
+        <omgdc:Bounds x="435" y="245" width="30" height="30" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="435" y="283" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

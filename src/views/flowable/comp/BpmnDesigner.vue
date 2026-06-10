@@ -50,17 +50,6 @@ export default {
   },
   mounted () {
     this.containerEl = document.getElementById('container');
-    // this.bpmnModeler = new BpmnModeler({
-    //   container: this.containerEl,
-    //   moddleExtensions: { camunda: camundaExtension },
-    //   additionalModules: [Translate]
-    // });
-    // console.log('this.bpmnModeler', this.bpmnModeler);
-    // // this.bpmnModeler('selected.change', (e) => {
-    // //   console.log('selected.change', e);
-    // // });
-    // this.bpmnModeler.on('selection.changed', this.selectionChanged);
-    // this.create();
   },
   methods: {
     create () {
@@ -242,13 +231,17 @@ export default {
 }
 #container {
   height: calc(100% - 50px);
-  background-size: 20px 20px, 20px 20px, 10px 10px, 10px 10px;
-  background-image: linear-gradient(to right, #dfdfdf 1px, transparent 1px), linear-gradient(to bottom, #dfdfdf 1px, transparent 1px), linear-gradient(to right, #f1f1f1 1px, transparent 1px), linear-gradient(to bottom, #f1f1f1 1px, transparent 1px);
-  background-position: left -1px top -1px, left -1px top -1px, left -1px top -1px, left -1px top -1px;
+  background-size: 20px 20px, 20px 20px;
+  background-image: linear-gradient(to right, #dfdfdf 1px, transparent 1px),
+  linear-gradient(to bottom, #dfdfdf 1px, transparent 1px);
+  //background-size: 20px 20px, 20px 20px, 10px 10px, 10px 10px;
+  //background-image: linear-gradient(to right, #dfdfdf 1px, transparent 1px), linear-gradient(to bottom, #dfdfdf 1px, transparent 1px), linear-gradient(to right, #f1f1f1 1px, transparent 1px), linear-gradient(to bottom, #f1f1f1 1px, transparent 1px);
+  //background-position: left -1px top -1px, left -1px top -1px, left -1px top -1px, left -1px top -1px;
   color: #000000;
 }
 
 ::v-deep .djs-context-pad .entry {
-  background-color: hsl(0deg 3.53% 37.41%) !important;
+  //background-color: hsl(0deg 3.53% 37.41%) !important;
+  background-color: #dcdfe6 !important;
 }
 </style>
