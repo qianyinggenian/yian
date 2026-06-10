@@ -123,6 +123,9 @@ export default {
       };
       this.title = titleObj[type];
       if (type === 'add') {
+        this.$nextTick(() => {
+          this.$refs.bpmnDesignerRef.initData(this.ruleForm);
+        });
         return;
       }
       this.disabled = type === 'showDraft';

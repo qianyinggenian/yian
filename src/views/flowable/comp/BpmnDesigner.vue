@@ -17,35 +17,29 @@
       >
         <el-button type="danger" :disabled="disabled" size="mini">导入</el-button>
       </el-upload>
-      <el-button type="primary" :disabled="disabled" size="mini" @click="saveModel">保存流程</el-button>
-      <el-button type="success" :disabled="disabled" size="mini" @click="deployModel">部署流程</el-button>
-
-      <!-- 动态设置条件按钮 -->
-      <el-button type="info" size="mini" @click="setFlowCondition" :disabled="disabled">
-        设置分支条件
-      </el-button>
+      <el-button type="primary" :disabled="disabled" size="mini"  @click="saveModel">保存流程</el-button>
+      <el-button type="success" :disabled="disabled" size="mini"  @click="deployModel">部署流程</el-button>
     </el-button-group>
-
-    <div id="container" style="height: calc(100% - 50px);"></div>
+    <div id="container"></div>
   </div>
 </template>
-
 <script>
 import BpmnModeler from 'bpmn-js/lib/Modeler';
 import BpmnViewer from 'bpmn-js/lib/Viewer';
-import Translate from './Translate';
 import camundaExtension from './camunda';
-
 import 'bpmn-js/dist/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
 
+import Translate from './Translate';
+
 export default {
-  name: 'BpmnDesigner',
+  name: 'index',
   data () {
     return {
       containerEl: null,
       bpmnModeler: null,
-      fileList: []
+      fileList: [],
+      modeler: null
     };
   },
   props: {
@@ -56,12 +50,17 @@ export default {
   },
   mounted () {
     this.containerEl = document.getElementById('container');
-    this.bpmnModeler = new BpmnModeler({
-      container: this.containerEl,
-      additionalModules: [Translate],
-      moddleExtensions: { camunda: camundaExtension }
-    });
-    this.create();
+    // this.bpmnModeler = new BpmnModeler({
+    //   container: this.containerEl,
+    //   moddleExtensions: { camunda: camundaExtension },
+    //   additionalModules: [Translate]
+    // });
+    // console.log('this.bpmnModeler', this.bpmnModeler);
+    // // this.bpmnModeler('selected.change', (e) => {
+    // //   console.log('selected.change', e);
+    // // });
+    // this.bpmnModeler.on('selection.changed', this.selectionChanged);
+    // this.create();
   },
   methods: {
     create () {
@@ -69,68 +68,21 @@ export default {
         this.bpmnModeler.get('canvas').zoom('fit-viewport');
       });
     },
-
-    // ==============================================
-    // 【无报错】动态设置连线条件（核心修复）
-    // ==============================================
-    setFlowCondition () {
-      const selection = this.bpmnModeler.get('selection');
-      const selectedElements = selection.get();
-
-      // 查找选中的连线
-      let flow = null;
-      for (const item of selectedElements) {
-        if (item.type === 'bpmn:SequenceFlow') {
-          flow = item;
-          break;
-        }
-      }
-
-      if (!flow) {
-        this.$message.warning('请先选中一条连线！');
-        return;
-      }
-
-      // 弹出输入框
-      this.$prompt('请输入条件表达式', '设置分支条件', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        inputValue: flow.businessObject.conditionExpression?.body || '',
-        inputPlaceholder: '例如：${flag == "Y"} 或 ${amount > 1000}'
-      }).then(({ value }) => {
-        const modeling = this.bpmnModeler.get('modeling');
-        const moddle = this.bpmnModeler.get('moddle');
-
-        if (!value || value.trim() === '') {
-          modeling.updateProperties(flow, { conditionExpression: null });
-          this.$message.success('已清空条件');
-          return;
-        }
-
-        // 创建条件表达式
-        const expr = moddle.create('bpmn:FormalExpression', {
-          body: value.trim()
-        });
-
-        modeling.updateProperties(flow, {
-          conditionExpression: expr
-        });
-
-        this.$message.success(`条件设置成功：${value}`);
-      }).catch(() => {
-        this.$message.info('已取消');
-      });
-    },
-
     handleRemove (file) {
-      this.fileList = this.fileList.filter(f => f.name !== file.name);
+      for (let i = 0; i < this.fileList.length; i++) {
+        if (file.name === this.fileList[i].name) {
+          this.fileList.splice(i, 1);
+        }
+      }
     },
     beforeRemove (file) {
       return this.$confirm(`确定移除 ${file.name}？`);
     },
+    // 后退
     handleUndo () {
       this.bpmnModeler.get('commandStack').undo();
     },
+    // 前进
     handleRedo () {
       this.bpmnModeler.get('commandStack').redo();
     },
@@ -141,27 +93,53 @@ export default {
         this.showBpmnViewer(params.bpmnXml);
       }
     },
+
+    selectionChanged (e) {
+      console.log('e', e);
+      if (e.newSelection.length === 1 && e.newSelection[0].type === 'bpmn:UserTask') {}
+    },
     async editBpmnModeler (bpmnXml) {
-      if (this.bpmnModeler) this.bpmnModeler.destroy();
+      if (this.bpmnModeler) {
+        this.bpmnModeler.destroy();
+      }
+
+      // 重新创建
       this.bpmnModeler = new BpmnModeler({
         container: this.containerEl,
-        additionalModules: [Translate],
-        moddleExtensions: { camunda: camundaExtension }
+        // moddleExtensions: { camunda: camundaExtension },
+        additionalModules: [Translate]
       });
-      await this.bpmnModeler.importXML(bpmnXml);
-      this.bpmnModeler.get('canvas').zoom('fit-viewport');
+
+      this.bpmnModeler.on('selection.changed', this.selectionChanged);
+
+      if (bpmnXml) {
+        // 导入 XML
+        await this.bpmnModeler.importXML(bpmnXml);
+        this.bpmnModeler.get('canvas').zoom('fit-viewport');
+      } else {
+        this.create();
+      }
     },
     showBpmnViewer (xmlStr) {
-      if (this.bpmnModeler) this.bpmnModeler.destroy();
-      this.bpmnModeler = new BpmnViewer({ container: this.containerEl });
+      if (this.bpmnModeler) {
+        this.bpmnModeler.destroy();
+      }
+      this.bpmnModeler = new BpmnViewer({
+        container: this.containerEl
+      });
+
+      // 加载xml
       this.bpmnModeler.importXML(xmlStr)
-        .then(() => this.bpmnModeler.get('canvas').zoom('fit-viewport'))
+        .then(() => {
+          this.bpmnModeler.get('canvas').zoom('fit-viewport');
+        })
         .catch(err => console.error(err));
     },
     async saveModel () {
       try {
-        const xml = await this.getBpmnXml();
-        this.$emit('saveModel', { bpmnXml: xml });
+        const finalXml = await this.getBpmnXml();
+        const params = { bpmnXml: finalXml };
+        this.$emit('saveModel', params);
       } catch (e) {
         this.$message.error('保存失败');
       }
@@ -170,53 +148,97 @@ export default {
       const { xml } = await this.bpmnModeler.saveXML({ format: true });
       return xml.replace(/isExecutable="false"/g, 'isExecutable="true"');
     },
-    deployModel () {
+    async deployModel () {
       this.$emit('deployModel');
+      // if (!this.modelId) return this.$message.warning('请先保存');
+      // try {
+      //   await flowableApi.deployModel(this.modelId);
+      //   this.$message.success('部署成功');
+      // } catch (e) {
+      //   this.$message.error('部署失败');
+      // }
     },
+    // 修复下载：空流程禁止下载
     async handleDownload () {
       try {
-        const xml = await this.getBpmnXml();
-        const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+        // const { xml } = await this.bpmnModeler.saveXML({ format: true });
+        const finalXml = await this.getBpmnXml();
+        const blob = new Blob([finalXml], { type: 'application/xml;charset=utf-8' });
         const url = URL.createObjectURL(blob);
+
         const a = document.createElement('a');
         a.href = url;
+        // a.download = 'diagram.bpmn';
         a.download = 'diagram.xml';
         a.click();
+
         URL.revokeObjectURL(url);
         this.$message.success('下载成功');
       } catch (e) {
         this.$message.error('下载失败');
       }
     },
+    // 修复导入：提前判断空流程
+    // 【终极修复】导入方法，原生读取文件，不走 el-upload 坑
     handleOnchangeFile (fileObj) {
+      // 1. 获取原始文件
       const file = fileObj.raw;
-      if (!file) return this.$message.error('获取文件失败');
+      if (!file) {
+        this.$message.error('获取文件失败');
+        return;
+      }
+
       const reader = new FileReader();
       reader.readAsText(file);
+
       reader.onload = async (e) => {
+        const xml = e.target.result;
+
         try {
-          if (this.bpmnModeler) this.bpmnModeler.destroy();
+          // ==============================================
+          // 【关键】必须先销毁，再重新创建 modeler 实例
+          // ==============================================
+          if (this.bpmnModeler) {
+            this.bpmnModeler.destroy();
+          }
+
+          // 重新创建
           this.bpmnModeler = new BpmnModeler({
             container: this.containerEl,
-            additionalModules: [Translate],
-            moddleExtensions: { camunda: camundaExtension }
+            moddleExtensions: { camunda: camundaExtension },
+            additionalModules: [Translate]
           });
-          await this.bpmnModeler.importXML(e.target.result);
+
+          // 导入 XML
+          await this.bpmnModeler.importXML(xml);
+          this.bpmnModeler.on('selection.changed', this.selectionChanged);
           this.bpmnModeler.get('canvas').zoom('fit-viewport');
-          this.$message.success('导入成功');
+          this.$message.success('导入成功！');
         } catch (err) {
+          console.error('导入失败：', err);
           this.$message.error('导入失败：' + err.message);
         }
       };
     }
   }
 };
-</script>
 
+</script>
 <style scoped lang="scss">
 .containerBox {
+  //height: calc(100vh - 120px);
   height: 100%;
   position: relative;
+}
+.def-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  .bpmn-container {
+    flex: 1 1 0%;
+    height: 0;
+    background-color: white;
+  }
 }
 #container {
   height: calc(100% - 50px);
@@ -225,7 +247,8 @@ export default {
   background-position: left -1px top -1px, left -1px top -1px, left -1px top -1px, left -1px top -1px;
   color: #000000;
 }
+
 ::v-deep .djs-context-pad .entry {
-  background-color: #555 !important;
+  background-color: hsl(0deg 3.53% 37.41%) !important;
 }
 </style>
