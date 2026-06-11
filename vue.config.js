@@ -112,7 +112,15 @@ module.exports = {
       //   jQuery: 'jquery',
       //   $: 'jquery'
       // })
-    ]
+    ],
+    module: {
+      rules: [
+        {
+          test: /\.(xml|bpmn)$/, // 同时匹配 .xml 和 .bpmn 后缀
+          loader: 'raw-loader'
+        }
+      ]
+    }
   },
   chainWebpack (config) {
     config.module

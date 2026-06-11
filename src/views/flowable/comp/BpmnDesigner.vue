@@ -29,6 +29,7 @@ import BpmnViewer from 'bpmn-js/lib/Viewer';
 import camundaExtension from './camunda';
 import 'bpmn-js/dist/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
+import sample from './sample.bpmn';
 
 import Translate from './Translate';
 
@@ -39,7 +40,8 @@ export default {
       containerEl: null,
       bpmnModeler: null,
       fileList: [],
-      modeler: null
+      modeler: null,
+      initBpmnContent: sample
     };
   },
   props: {
@@ -101,13 +103,10 @@ export default {
 
       this.bpmnModeler.on('selection.changed', this.selectionChanged);
 
-      if (bpmnXml) {
-        // 导入 XML
-        await this.bpmnModeler.importXML(bpmnXml);
-        this.bpmnModeler.get('canvas').zoom('fit-viewport');
-      } else {
-        this.create();
-      }
+      const xml = bpmnXml || this.initBpmnContent;
+      // 导入 XML
+      await this.bpmnModeler.importXML(xml);
+      this.bpmnModeler.get('canvas').zoom('fit-viewport');
     },
     showBpmnViewer (xmlStr) {
       if (this.bpmnModeler) {
