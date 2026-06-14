@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>全自动批量抓取（需开启CORS插件）</title>
+    <style>
+        textarea {width:100%;height:250px;box-sizing:border-box;}
+        #log {white-space:pre-wrap;border:1px solid #ccc;padding:10px;margin:10px 0;min-height:350px;}
+        button {padding:8px 16px;font-size:14px;cursor:pointer;}
+    </style>
+</head>
+<body>
+<textarea id="htmlInput" placeholder="粘贴完整ul+所有li代码"></textarea>
+<br>
+<button id="runAll">批量全自动执行抓取</button>
+<div id="log"></div>
+
+<script>
+    const logBox = document.getElementById('log');
+    function log(str){
+        logBox.innerHTML += str + '\n';
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    // 通用GET请求封装
+    async function fetchPage(url){
+        try{
+            const res = await fetch(url, {
+                headers: {
+                    'User-Agent':'Mozilla/5.0 Chrome/120.0 Win10'
+                }
+            });
+            if(!res.ok) throw new Error(res.statusText);
+            return await res.text();
+        }catch(err){
+            log(`请求失败 ${url}：${err.message}`);
+            return null;
+        }
+    }
+
+    // 单条li完整三级解析
+    async function parseOneLi(liDom, index){
+        log(`\n===== 第${index+1}个条目开始 =====`);
+        // 第一层：提取详情链接
+        const a1 = liDom.querySelector('a.stui-vodlist__thumb.lazyload');
+        if(!a1){
+            log('未找到一级a标签，跳过');
+            return null;
+        }
+        const url1 = a1.href;
+        log(`一级链接：${url1}`);
+
+        const html1 = await fetchPage(url1);
+        if(!html1) return null;
+        const dom1 = new DOMParser().parseFromString(html1, 'text/html');
+
+        // 第二层：提取播放按钮链接
+        const divPlay = dom1.querySelector('div.play-btn.clearfix');
+        if(!divPlay){
+            log('未找到play-btn clearfix容器');
+            return null;
+        }
+        const a2 = divPlay.querySelector('a.btn.btn-primary');
+        if(!a2){
+            log('未找到btn-primary按钮链接');
+            return null;
+        }
+        const url2 = a2.href;
+        log(`二级播放链接：${url2}`);
+
+        const html2 = await fetchPage(url2);
+        if(!html2) return null;
+        const dom2 = new DOMParser().parseFromString(html2, 'text/html');
+
+        // 第三层：提取iframe src
+        const playerDiv = dom2.querySelector('div.player');
+        if(!playerDiv){
+            log('未找到player容器');
+            return null;
+        }
+        const iframe = playerDiv.querySelector('iframe');
+        if(!iframe){
+            log('无iframe标签');
+            return null;
+        }
+        const iframeSrc = iframe.src;
+        log(`✅ 最终iframe地址：${iframeSrc}`);
+        return iframeSrc;
+    }
+
+    // 批量入口
+    document.getElementById('runAll').onclick = async ()=>{
+        logBox.innerHTML = '';
+        const htmlStr = document.getElementById('htmlInput').value.trim();
+        if(!htmlStr) return alert('请粘贴ul列表HTML');
+
+        const tempWrap = document.createElement('div');
+        tempWrap.innerHTML = htmlStr;
+        const liList = tempWrap.querySelectorAll('li.col-md-6.col-sm-4.col-xs-3');
+        if(liList.length===0) return log('未匹配到任何li');
+        log(`检测到共${liList.length}个列表项，开始批量抓取`);
+
+        // 循环串行抓取（防止并发请求被服务器拦截）
+        for(let i=0;i<liList.length;i++){
+            await parseOneLi(liList[i], i);
+        }
+        log('\n========== 全部任务执行完毕 ==========');
+    }
+</script>
+</body>
+</html>

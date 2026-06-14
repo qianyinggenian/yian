@@ -167,6 +167,8 @@ export default {
             m3uOutput += `#EXTINF:-1 tvg-name="${processedChannelName}" tvg-logo="https://live.fanmingming.com/tv/${processedChannelName}.png"`;
             if (currentGroup) {
               m3uOutput += ` group-title="${currentGroup}"`;
+            } else {
+              m3uOutput += ` group-title="${processedChannelName}"`;
             }
             m3uOutput += `,${originalChannelName}\n${channelLink}\n`;
           }

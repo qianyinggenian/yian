@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Vue 批量多级链接提取</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <style>
+        textarea {width: 100%; height: 260px; box-sizing: border-box; margin: 8px 0;}
+        .log-box {border: 1px solid #ccc; padding: 12px; white-space: pre-wrap; min-height: 350px; overflow-y: auto;}
+        button {padding: 8px 16px; cursor: pointer;}
+    </style>
+</head>
+<body>
+<div id="app">
+    <h3>粘贴 ul + 批量 li HTML</h3>
+    <textarea v-model="htmlStr" placeholder="粘贴完整列表代码"></textarea>
+    <button @click="startParse">开始全自动批量抓取</button>
+    <div class="log-box" ref="logRef">{{ logText }}</div>
+</div>
+
+<script>
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                htmlStr: `<ul>
+<li class="col-md-6 col-sm-4 col-xs-3">
+    <div class="stui-vodlist__box">
+        <a class="stui-vodlist__thumb lazyload" href="https://test/index1.html" title="测试1" data-original="">
+            <span class="play hidden-xs"></span>
+            <span class="pic-text text-right">2020</span>
+        </a>
+    </div>
+</li>
+<li class="col-md-6 col-sm-4 col-xs-3">
+    <div class="stui-vodlist__box">
+        <a class="stui-vodlist__thumb lazyload" href="https://test/index2.html" title="测试2" data-original="">
+            <span class="play hidden-xs"></span>
+            <span class="pic-text text-right">2021</span>
+        </a>
+    </div>
+</li>
+</ul>`,
+                logText: ''
+            }
+        },
+        methods: {
+            appendLog(msg) {
+                this.logText += msg + '\n';
+                // 滚动到底部
+                this.$nextTick(() => {
+                    this.$refs.logRef.scrollTop = this.$refs.logRef.scrollHeight;
+                })
+            },
+            // 请求页面HTML
+            async fetchUrl(url) {
+                try {
+                    const res = await fetch(url, {
+                        headers: {
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36'
+                        }
+                    })
+                    if (!res.ok) throw new Error(`状态码${res.status}`);
+                    return await res.text();
+                } catch (e) {
+                    this.appendLog(`请求失败【${url}】：${e.message}`);
+                    return null;
+                }
+            },
+            // 单条li三级解析
+            async parseSingleLi(liDom, idx) {
+                this.appendLog(`\n===== 第${idx+1}条数据 =====`);
+                const a1 = liDom.querySelector('a.stui-vodlist__thumb.lazyload');
+                if (!a1) {
+                    this.appendLog('未找到一级a标签，跳过');
+                    return;
+                }
+                const url1 = a1.href;
+                this.appendLog(`一级详情链接：${url1}`);
+
+                const html1 = await this.fetchUrl(url1);
+                if (!html1) return;
+                const doc1 = new DOMParser().parseFromString(html1, 'text/html');
+
+                // 第二层播放按钮
+                const playWrap = doc1.querySelector('div.play-btn.clearfix');
+                if (!playWrap) {
+                    this.appendLog('未找到 play-btn clearfix');
+                    return;
+                }
+                const a2 = playWrap.querySelector('a.btn.btn-primary');
+                if (!a2) {
+                    this.appendLog('未找到 btn btn-primary 链接');
+                    return;
+                }
+                const url2 = a2.href;
+                this.appendLog(`二级播放链接：${url2}`);
+
+                const html2 = await this.fetchUrl(url2);
+                if (!html2) return;
+                const doc2 = new DOMParser().parseFromString(html2, 'text/html');
+
+                // 第三层iframe
+                const playerBox = doc2.querySelector('div.player');
+                if (!playerBox) {
+                    this.appendLog('未找到player容器');
+                    return;
+                }
+                const iframe = playerBox.querySelector('iframe');
+                if (!iframe) {
+                    this.appendLog('容器内无iframe');
+                    return;
+                }
+                this.appendLog(`✅ 最终iframe src：${iframe.src}`);
+            },
+            // 批量入口
+            async startParse() {
+                this.logText = '';
+                const html = this.htmlStr.trim();
+                if (!html) {
+                    alert('请粘贴列表HTML代码');
+                    return;
+                }
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+                const liArr = tempDiv.querySelectorAll('li.col-md-6.col-sm-4.col-xs-3');
+                if (liArr.length === 0) {
+                    this.appendLog('未匹配到任何li元素');
+                    return;
+                }
+                this.appendLog(`一共检测到 ${liArr.length} 个列表项，开始串行抓取`);
+                // 串行遍历，防止并发被封
+                for (let i = 0; i < liArr.length; i++) {
+                    await this.parseSingleLi(liArr[i], i);
+                }
+                this.appendLog('\n======== 全部抓取任务执行完毕 ========');
+            }
+        }
+    })
+</script>
+</body>
+</html>

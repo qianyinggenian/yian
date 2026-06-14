@@ -1,7 +1,7 @@
 import Mock from 'mockjs-async';
 import { userData } from '@/common/data/userData';
 import { PRIVATEKEY } from '@/RSA';
-import JSEncrypt from 'jsencrypt/bin/jsencrypt';
+import JSEncrypt from 'jsencrypt';
 import {
   instanceDB,
   getDataByIndex

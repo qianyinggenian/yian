@@ -106,7 +106,7 @@
 <script>
 import api from '@/api/user';
 import { mapGetters } from 'vuex';
-import JSEncrypt from 'jsencrypt/bin/jsencrypt';
+import JSEncrypt from 'jsencrypt';
 import { PUBLICKEY } from '@/RSA';
 import proxyDialog from '@/components/proxyDialog';
 import proxySelect from '@/components/proxySelect/index.vue';

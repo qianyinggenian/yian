@@ -66,7 +66,7 @@
 </template>
 
 <script>
-import JSEncrypt from 'jsencrypt/bin/jsencrypt';
+import JSEncrypt from 'jsencrypt';
 import api from '@/api/login';
 import { encryptionKey, decryptKey, PUBLICKEY } from '@/RSA';
 import { setRefreshToken, setToken, yiAnToken } from '@/common/Cookie';

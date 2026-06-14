@@ -81,6 +81,19 @@ module.exports = {
         // secure: false, // 如果目标服务器使用 HTTPS，则需要设置为 true
         pathRewrite: { '^/luoxiaxiaoshuo': '' }
       },
+      //
+      '/appCK': {
+        target: 'http://ck', // 代理的目标地址 ck
+        changeOrigin: true,
+        // secure: false, // 如果目标服务器使用 HTTPS，则需要设置为 true
+        pathRewrite: { '^/appCK': '' }
+      },
+      '/appPP': {
+        target: 'https://pp', // 代理的目标地址 pp
+        changeOrigin: true,
+        // secure: false, // 如果目标服务器使用 HTTPS，则需要设置为 true
+        pathRewrite: { '^/appPP': '' }
+      },
       '/api': { // 后台api接口代理
         target: 'http://127.0.0.1:8081',
         ws: false,

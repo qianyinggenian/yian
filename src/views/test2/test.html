@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地列表解析工具</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; max-width: 900px; margin: 0 auto; }
+        h2 { color: #333; }
+        .input-area { margin-bottom: 20px; }
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        .btn-start {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn-start:hover { background-color: #0056b3; }
+        .hint { font-size: 12px; color: #888; margin-top: 5px; }
+        .log-box {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        .status { margin-bottom: 10px; font-weight: bold; color: #333; font-size: 16px; min-height: 24px; }
+    </style>
+</head>
+<body>
+
+<h2>🚀 本地列表解析工具</h2>
+
+<div class="input-area">
+    <textarea id="htmlInput" placeholder="请在此处粘贴包含 <ul><li> 的 HTML 代码..."></textarea>
+    <div class="hint">💡 提示：将网页源码中的列表部分复制并粘贴到上方输入框，然后点击按钮开始解析。</div>
+    <!-- 1. 添加执行按钮 -->
+    <button class="btn-start" id="startBtn">开始解析</button>
+</div>
+
+<div class="status" id="status">等待操作...</div>
+<div class="log-box" id="logBox"></div>
+
+<script>
+    const htmlInput = document.getElementById('htmlInput');
+    const startBtn = document.getElementById('startBtn');
+    const logBox = document.getElementById('logBox');
+    const statusEl = document.getElementById('status');
+    const parser = new DOMParser();
+
+    // 日志输出函数
+    const log = (msg) => {
+        logBox.textContent += msg + '\n';
+        logBox.scrollTop = logBox.scrollHeight;
+    };
+
+    // 2. 为按钮绑定点击事件
+    startBtn.addEventListener('click', () => {
+        const pastedHtml = htmlInput.value.trim();
+        if (!pastedHtml) {
+            alert('请先在输入框中粘贴 HTML 列表代码！');
+            return;
+        }
+
+        // 清空上一次的日志和状态
+        logBox.textContent = '';
+        statusEl.textContent = '🚀 正在解析粘贴的列表...';
+
+        processHtml(pastedHtml);
+    });
+
+    // 核心解析逻辑
+    async function processHtml(htmlString) {
+        const doc = parser.parseFromString(htmlString, 'text/html');
+        // 寻找目标链接
+        const firstLinks = doc.querySelectorAll('a.stui-vodlist__thumb.lazyload');
+
+        if (firstLinks.length === 0) {
+            log('❌ 未在粘贴的内容中找到目标链接 (a.stui-vodlist__thumb.lazyload)');
+            statusEl.textContent = '⚠️ 解析完成，但未找到目标链接';
+            return;
+        }
+
+        log(`🎯 成功找到 ${firstLinks.length} 个目标链接，开始处理...\n`);
+
+        for (const link of firstLinks) {
+            const firstHref = link.getAttribute('href');
+            log(`🔗 [1/3] 获取列表链接: ${firstHref}`);
+
+            try {
+                // 使用代理请求外部链接
+                const proxyUrl1 = `https://corsproxy.io/?${encodeURIComponent(firstHref)}`;
+                const resp1 = await fetch(proxyUrl1);
+                const text1 = await resp1.text();
+
+                if (!text1.includes('<')) throw new Error('代理未返回有效HTML');
+
+                const doc1 = parser.parseFromString(text1, 'text/html');
+                const playBtn = doc1.querySelector('div.play-btn.clearfix a.btn.btn-primary');
+
+                if (!playBtn) {
+                    log(`⚠️ 未找到播放按钮，跳过: ${firstHref}\n`);
+                    continue;
+                }
+
+                const secondHref = playBtn.getAttribute('href');
+                log(`🔗 [2/3] 获取播放链接: ${secondHref}`);
+
+                const proxyUrl2 = `https://corsproxy.io/?${encodeURIComponent(secondHref)}`;
+                const resp2 = await fetch(proxyUrl2);
+                const text2 = await resp2.text();
+
+                if (!text2.includes('<')) throw new Error('代理未返回有效HTML');
+
+                const doc2 = parser.parseFromString(text2, 'text/html');
+                const iframe = doc2.querySelector('div.player iframe');
+
+                if (!iframe) {
+                    log(`⚠️ 未找到 iframe，跳过: ${secondHref}\n`);
+                    continue;
+                }
+
+                const iframeSrc = iframe.getAttribute('src');
+                log(`🎯 [3/3] 成功获取 iframe src: ${iframeSrc}`);
+                log(`-----------------------------------------\n`);
+
+            } catch (error) {
+                log(`❌ 发生错误: ${error.message}\n`);
+            }
+        }
+        statusEl.textContent = '✅ 所有任务执行完毕！';
+    }
+</script>
+</body>
+</html>
